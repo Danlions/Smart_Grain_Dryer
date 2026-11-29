@@ -27,5 +27,6 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SMART_GRAIN_DRY }}
+          entryPoint: dashboard
           channelId: live
           projectId: smart-grain-dry
