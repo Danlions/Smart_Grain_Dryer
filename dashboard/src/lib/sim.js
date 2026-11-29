@@ -1,0 +1,61 @@
+// Simulasi pengering + sesi. Murni logika; nanti diganti data ESP32/Firebase.
+export const Me=8,TG=14,LIM=60
+export const pad=n=>String(n).padStart(2,'0')
+export const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60)
+export const targetW=(w0,m0)=>w0*(1-m0/100)/(1-TG/100)   // berat_target = berat_awal x (1-KA_awal)/(1-0,14)
+export const rec=S=>Math.min(55,Math.round(42+(S.M-TG)*1.45))
+export const kr=S=>S.h?0.004*(S.T/52)**2*(S.d?1:.6)*(S.f?1:.7):0.0004*(S.d?1:.6)
+export const weight=S=>S.wd/(1-S.M/100)
+export const progress=S=>Math.max(0,Math.min(100,(S.m0-S.M)/(S.m0-TG)*100))
+export const remaining=S=>{const k=kr(S);return S.active&&S.h&&k>.002?Math.log((S.M-Me)/(TG-Me))/k:null}
+export const sensors=S=>{const r=20+(S.M-TG)*3.3;return{T:[S.T+.6,S.T+.1,S.T-.6],R:[r,r+2,r+3]}}
+// Mode langsung: prediksi dan rekomendasi berasal dari database (ditulis skrip ML), bukan dihitung di sini.
+export const remOf=S=>S.live?(S.active&&S.pred.fresh?S.pred.r:null):remaining(S)
+export const recOf=S=>S.live?(S.pred.fresh?S.pred.rec:null):rec(S)
+export const kOf=(S,r)=>S.live?(r>0&&S.M>TG?Math.log((S.M-Me)/(TG-Me))/r:0):kr(S)   // laju yang membuat kurva proyeksi tepat sampai 14% pada waktu prediksi
+export const hist=(S,fn)=>S.H.map(p=>[p.t,fn(p)])
+export const isStale=S=>S.age>9
+export function alertOf(S){
+  if(isStale(S))return{lv:'bad',k:'a.off'}
+  if(S.ov)return{lv:'bad',k:'a.over',p:{T:S.T}}
+  if(S.bad)return{lv:'warn',k:S.live?'a.bad2':'a.bad'}
+  if(S.stopped)return{lv:'warn',k:'a.stop'}
+  if(S.done)return{lv:'ok',k:'a.done'}
+  return{lv:'',k:'a.none'}
+}
+function log(S,k,p={}){S.log.unshift({id:S.n++,t:hm(S.t),k,p});S.log=S.log.slice(0,30)}
+function end(S,st){const c=S.cur;S.active=false;S.h=S.f=S.d=false;c.st=st;c.tEnd=S.t;c.trainable=st==='done';c.end=new Date()}
+export function step(S){
+  if(!S.active)return
+  const tg=S.h?(S.mode==='auto'?rec(S):55)+(S.f?0:8):30
+  S.T+=(tg-S.T)*.25
+  if(S.T>=LIM&&S.h){S.h=false;S.ov=true;log(S,'l.cut',{T:S.T})}
+  if(S.ov&&S.T<55){S.ov=false;if(S.mode==='auto'){S.h=true;log(S,'l.safe')}}
+  S.M=Me+(S.M-Me)*Math.exp(-kr(S));S.t++
+  const fin=weight(S)<=S.cur.wt   // sesi selesai saat berat mencapai berat target
+  if(fin){S.M=TG;S.done=true;log(S,'l.tg')}
+  if(S.t%3===0||fin){const s=sensors(S);S.H.push({t:S.t,T:s.T,h:(s.R[0]+s.R[1]+s.R[2])/3,w:weight(S),m:S.M})}
+  if(fin)end(S,'done')
+}
+function begin(S,{batch,m0,w0}){
+  const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wt:targetW(w0,m0),st:'run',start:new Date(),end:null,tEnd:null,trainable:null,H:[]}
+  S.ss.push(c)
+  Object.assign(S,{cur:c,H:c.H,t:0,M:m0,m0,w0,wd:w0*(1-m0/100),T:30,mode:'auto',h:true,f:true,d:true,ov:false,done:false,stopped:false,active:true})
+  log(S,'l.sess',{id:c.id,b:batch,m:m0})
+}
+export function create(){
+  const S={ss:[],log:[],n:0,off:false,bad:false,age:0}
+  begin(S,{batch:'B01',m0:29.7,w0:1420})
+  while(S.M>19.5)step(S)
+  return S
+}
+export function act(S,type,arg){
+  if(type==='mode'){if(S.mode===arg)return;S.mode=arg;if(arg==='auto'&&S.active&&!S.ov)S.h=S.f=S.d=true;log(S,arg==='auto'?'l.am':'l.mm')}
+  if(type==='toggle'){S[arg]=!S[arg];log(S,S[arg]?'l.on':'l.off',{a:'act.'+arg})}
+  if(type==='conn'){S.off=!S.off;log(S,S.off?'l.co':'l.cn')}
+  if(type==='sensor'){S.bad=!S.bad;log(S,S.bad?'l.sb':'l.sg')}
+  if(type==='over'&&S.active){S.T=68;log(S,'l.ot')}
+  if(type==='start'&&!S.active)begin(S,arg)
+  if(type==='stop'&&S.active){S.stopped=true;end(S,'stop');log(S,'l.stop',{id:S.cur.id})}
+  if(type==='reset')Object.assign(S,create())
+}

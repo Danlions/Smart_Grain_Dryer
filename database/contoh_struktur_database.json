@@ -1,0 +1,72 @@
+{
+  "sessions": {
+    "S01": {
+      "batch_id": "B01",
+      "status": "run",
+      "initial_weight_g": 0,
+      "initial_moisture_pct": 0,
+      "target_moisture_pct": 14,
+      "mode": "automatic",
+      "target_weight_g": 0,
+      "start_time": 0
+    }
+  },
+  "readings": {
+    "S01": {
+      "0": {
+        "temp_1": 0,
+        "temp_2": 0,
+        "temp_3": 0,
+        "rh_1": 0,
+        "rh_2": 0,
+        "rh_3": 0,
+        "lux": null,
+        "weight_g": 0,
+        "rpm": 0,
+        "heater_on": false,
+        "fan_on": false,
+        "motor_on": false,
+        "sensor_status": "OK"
+      }
+    }
+  },
+  "predictions": {
+    "S01": {
+      "0": {
+        "remaining_time_min": 0,
+        "est_moisture_pct": 0,
+        "progress_pct": 0,
+        "model_version": "v0",
+        "recommended_temp_c": 0,
+        "based_on_reading_ts": 0
+      }
+    }
+  },
+  "events": {
+    "S01": {
+      "e0": {
+        "ts": 0,
+        "type": "session_start",
+        "message": ""
+      }
+    }
+  },
+  "device_status": {
+    "esp32_1": {
+      "online": false,
+      "last_seen": 0,
+      "weight_g": 0
+    }
+  },
+  "active_session": "S01",
+  "commands": {
+    "esp32_1": {
+      "mode": "automatic",
+      "heater": false,
+      "fan": false,
+      "motor": false,
+      "session_id": "S01",
+      "ts": 0
+    }
+  }
+}
