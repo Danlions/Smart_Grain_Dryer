@@ -12,7 +12,7 @@ import {useT} from '../lib/i18n'
 export default function History({S}){
   const t=useT(),c=S.cur,rows=[...S.ss].reverse()
   const ts=x=>x?Math.floor(x.getTime()/1000):null   // epoch detik, sama dengan skema database
-  const db={active_session:S.active?c.id:null,['sessions/'+c.id]:{status:c.st,batch_id:c.batch,initial_weight_g:c.w0,initial_moisture_pct:c.m0,target_moisture_pct:14,target_weight_g:Math.round(c.wt),mode:c.mode==='manual'?'manual':'automatic',start_time:ts(c.start),end_time:ts(c.end)}}
+  const db=c?{active_session:S.active?c.id:null,['sessions/'+c.id]:{status:c.st,batch_id:c.batch,initial_weight_g:c.w0,initial_moisture_pct:c.m0,target_moisture_pct:14,target_weight_g:Math.round(c.wt),mode:c.mode==='manual'?'manual':'automatic',start_time:ts(c.start),end_time:ts(c.end)}}:{active_session:null}
   // durasi: sesi berjalan = waktu sejauh ini, sesi lain = lama sampai selesai/dihentikan (menit simulasi)
   const dur=s=>s.st==='run'?S.t:s.tEnd,mnt=s=>{const m=dur(s);return Math.floor(m/60)+t('u.h')+' '+Math.round(m%60)+t('u.m')}
   const stt={run:['ss.run','ok'],done:['ss.done','ok'],stop:['ss.stop','warn']}

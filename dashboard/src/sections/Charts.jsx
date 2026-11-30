@@ -14,6 +14,6 @@ export default function Charts({S}){
     <Card cls="s4 m4" label={t('g.r')} delay={.08}><Title icon="cloud" tone="var(--hum)">{t('g.r')}</Title>
       <LineChart y0={20} y1={80} xmax={x} label={t('g.ra')} series={[{d:hist(S,p=>p.h),c:'var(--hum)',name:t('g.rn'),unit:'%'}]}/><div className="lg"><LineKey c="var(--hum)">{t('g.rn')}</LineKey></div></Card>
     <Card cls="s4 m4" label={t('g.w')} delay={.16}><Title icon="weight" tone="var(--s3)">{t('g.w')}</Title>
-      <LineChart y0={Math.floor(S.cur.wt/20)*20-20} y1={Math.ceil(S.w0/20)*20} xmax={x} label={t('g.wa')} series={[{d:hist(S,p=>p.w),c:'var(--s3)',name:t('wt'),unit:'g',dec:0}]}/><div className="lg"><LineKey c="var(--s3)">{t('g.wn')}</LineKey></div></Card>
+      <LineChart y0={S.cur?Math.floor(S.cur.wt/20)*20-20:0} y1={Math.ceil(S.w0/20)*20} xmax={x} label={t('g.wa')} series={[{d:hist(S,p=>p.w),c:'var(--s3)',name:t('wt'),unit:'g',dec:0}]}/><div className="lg"><LineKey c="var(--s3)">{t('g.wn')}</LineKey></div></Card>
   </>
 }

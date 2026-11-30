@@ -19,7 +19,9 @@ export function alertOf(S){
   if(S.err)return{lv:'bad',k:S.err==='denied'?'a.den':'a.net'}
   if(isStale(S))return{lv:'bad',k:'a.off'}
   if(S.ov)return{lv:'bad',k:'a.over',p:{T:S.T}}
-  if(S.bad)return{lv:'warn',k:S.live?'a.bad2':'a.bad'}
+  if(S.bad&&S.active&&!S.live)return{lv:'warn',k:'a.bad'}
+  if(S.bad1&&S.active&&!S.live)return{lv:'warn',k:'a.bad1'}
+  if(S.bad2&&S.active&&!S.live)return{lv:'warn',k:'a.bad2'}
   if(S.stopped)return{lv:'warn',k:'a.stop'}
   if(S.done)return{lv:'ok',k:'a.done'}
   return{lv:'',k:'a.none'}
@@ -45,9 +47,9 @@ function begin(S,{batch,m0,w0}){
   log(S,'l.sess',{id:c.id,b:batch,m:m0})
 }
 export function create(){
-  const S={ss:[],log:[],n:0,off:false,bad:false,age:0,simM:Math.round((24+Math.random()*5)*10)/10}
-  begin(S,{batch:'B01',m0:29.7,w0:1420})
-  while(S.M>19.5)step(S)
+  const S={ss:[],log:[],n:0,off:false,bad:false,bad1:false,bad2:false,age:0,simM:Math.round((24+Math.random()*5)*10)/10,
+    cur:null,active:false,M:0,m0:0,w0:0,wd:0,t:0,T:30,mode:'auto',h:false,f:false,d:false,ov:false,done:false,stopped:false,H:[]}
+  // Tidak memulai sesi otomatis; pengguna harus klik "Mulai sesi baru" terlebih dahulu.
   return S
 }
 export function act(S,type,arg){
@@ -55,6 +57,8 @@ export function act(S,type,arg){
   if(type==='toggle'){S[arg]=!S[arg];log(S,S[arg]?'l.on':'l.off',{a:'act.'+arg})}
   if(type==='conn'){S.off=!S.off;log(S,S.off?'l.co':'l.cn')}
   if(type==='sensor'){S.bad=!S.bad;log(S,S.bad?'l.sb':'l.sg')}
+  if(type==='sensor1'){S.bad1=!S.bad1;log(S,S.bad1?'l.sb1':'l.sg1')}
+  if(type==='sensor2'){S.bad2=!S.bad2;log(S,S.bad2?'l.sb2':'l.sg2')}
   if(type==='over'&&S.active){S.T=68;log(S,'l.ot')}
   if(type==='start'&&!S.active)begin(S,arg)
   if(type==='stop'&&S.active){S.stopped=true;end(S,'stop');log(S,'l.stop',{id:S.cur.id})}
