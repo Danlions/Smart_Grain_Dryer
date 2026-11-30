@@ -48,7 +48,11 @@ off0:['ESP32 belum mengirim data','The ESP32 has not sent data yet'],'a.bad2':['
 'lg.sim':['Masuk sebagai Guest','Continue as guest'],'lg.sn':['Guest melihat simulasi dengan data buatan, bukan hasil pengukuran.','Guests see a simulation with made-up data, not measurements.'],
 bk:['Kembali ke login','Back to login'],'ld.lg':['Menyiapkan halaman login…','Preparing the sign-in page…'],'ld.in':['Masuk ke dashboard…','Signing in…'],'ld.out':['Keluar…','Signing out…'],
 'ld.sim':['Menyiapkan simulasi…','Preparing the simulation…'],'ld.live':['Memuat data langsung…','Loading live data…'],
-'d.ma':['Dibaca otomatis dari sensor kadar air. Bisa diubah bila perlu.','Read automatically from the moisture sensor. You can change it if needed.']}
+'d.ma':['Dibaca otomatis dari sensor kadar air. Bisa diubah bila perlu.','Read automatically from the moisture sensor. You can change it if needed.'],
+'d.mn':['Sensor kadar air belum mengirim data. Isi manual dari moisture meter.','The moisture sensor has not sent data yet. Enter it manually from the moisture meter.'],
+up:['Kembali ke atas','Back to top'],
+'a.net':['Dashboard tidak bisa mengambil data dari Firebase. Periksa koneksi internet. Angka yang tampil mungkin sudah lama.','The dashboard cannot fetch data from Firebase. Check your internet connection. The values shown may be outdated.'],
+'a.den':['Akun ini tidak punya izin membaca database. Periksa aturan Firebase atau masuk dengan akun lain.','This account is not allowed to read the database. Check the Firebase rules or sign in with another account.']}
 const C=createContext(null)
 export const useT=()=>useContext(C).t
 export const useLang=()=>useContext(C)

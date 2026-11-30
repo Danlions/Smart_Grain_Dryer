@@ -207,3 +207,11 @@ html.lsw .bn,html.lsw .bn *,html.lsw .code,html.lsw .code *{-webkit-text-fill-co
 .lgh .fp{padding-right:20px}
 @media (max-width:420px){.lgh .fp{padding-right:14px}}
 @media (max-width:360px){.lgh .fp{padding-right:12px}}
+
+/* Mobile: logo di pil navigasi diberi ruang kiri (sebelumnya 6-8px, menempel ke tepi) */
+@media (max-width:760px){.hd .fp{padding-left:12px}}
+@media (max-width:420px){.lgh .fp{padding-left:12px}}
+/* Tombol kembali ke atas (kanan bawah). Kaca gelap, hover kuning seperti tombol lain. Target sentuh 48px. */
+.up{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:18;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;color:#fff;background:rgba(8,32,44,.78);border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(0,25,40,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background-color .2s,color .2s,border-color .2s}
+.up svg{width:22px;height:22px}
+.up:hover{background:var(--gold2);border-color:var(--gold2);color:#2a1d00}

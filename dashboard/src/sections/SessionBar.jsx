@@ -17,5 +17,5 @@ export default function SessionBar({S,act}){
         <Toggle className="b go" disabled={S.active} title={S.active?t('ss.hint'):undefined} onClick={()=>setDlg(true)}>{t('ss.new')}</Toggle></div></div>
     {S.active&&<p className="mut" style={{marginTop:8}}>{t('ss.hint')}</p>}</Card>
     <StopDialog open={stopDlg&&S.active} S={S} onClose={()=>setStopDlg(false)} onStop={()=>act('stop')}/>
-    <StartDialog open={dlg} n={S.ss.length} w={S.live?S.lastW:undefined} m={S.live?S.lastM:undefined} onClose={()=>setDlg(false)} onStart={a=>act('start',a)}/></>
+    <StartDialog open={dlg} n={S.ss.length} w={S.live?S.lastW:undefined} m={S.live?S.lastM:S.simM} onClose={()=>setDlg(false)} onStart={a=>act('start',a)}/></>
 }

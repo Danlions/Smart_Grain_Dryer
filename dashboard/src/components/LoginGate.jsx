@@ -16,7 +16,7 @@ export default function LoginGate({onLogin,onSim}){
   return <div className="w">
     {/* Judul dan tombol bahasa sejajar satu baris (aturan .lgh di styles.css) */}
     <div className="lgh">
-      <div className="fp" style={{flex:'none'}}><h1 className="bn"><img src="/favicon.svg" alt="" width="30" height="30"/><span>Smart Grain Dryer</span></h1></div>
+      <div className="fp" style={{flex:'none'}}><h1 className="bn"><motion.img src="/favicon.svg" alt="" width="30" height="30" initial={{scale:.4,rotate:-14,opacity:0}} animate={{scale:1,rotate:0,opacity:1}} transition={{type:'spring',stiffness:260,damping:13,delay:.15}} whileHover={{rotate:-8,scale:1.1}}/><motion.span initial={{opacity:0,x:-10}} animate={{opacity:1,x:0}} transition={{delay:.3,duration:.4,ease:'easeOut'}}>Smart Grain Dryer</motion.span></h1></div>
       <LangToggle/>
     </div>
     <div style={{maxWidth:440,margin:'0 auto'}}><Card label={t('lg.t')}><Title icon="power" tone="var(--grn)">{t('lg.t')}</Title><p className="mut" style={{marginBottom:12}}>{t('lg.d')}</p>

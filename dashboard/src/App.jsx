@@ -7,6 +7,7 @@ import StatusRow from './components/StatusRow'
 import PageLoader from './components/PageLoader'
 import PageTransition from './components/PageTransition'
 import ScrollProgress from './components/ScrollProgress'
+import ScrollTop from './components/ScrollTop'
 import LoginGate from './components/LoginGate'
 import useDryerLive from './hooks/useDryerLive'
 import useDryerSim from './hooks/useDryerSim'
@@ -46,6 +47,7 @@ function Root(){
   // Sama seperti Dasbor <-> Riwayat: halaman lama keluar ke kiri, pemuat tampil, halaman baru masuk dari kanan. Latar tetap ada sepanjang waktu.
   return <><Background/>
     <AnimatePresence mode="wait" initial={false} onExitComplete={()=>scrollTo({top:0,behavior:'instant'})}>{!loading&&<PageTransition key={shown}>{page}</PageTransition>}</AnimatePresence>
-    <AnimatePresence>{loading&&<PageLoader key="ld" label={lbl} ms={ms}/>}</AnimatePresence></>
+    <AnimatePresence>{loading&&<PageLoader key="ld" label={lbl} ms={ms}/>}</AnimatePresence>
+    <ScrollTop/></>
 }
 export default function App(){return <LangProvider><MotionConfig reducedMotion="user"><Root/></MotionConfig></LangProvider>}

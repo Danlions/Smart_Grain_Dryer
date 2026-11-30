@@ -14,7 +14,7 @@ export default function StartDialog({open,onClose,onStart,n,w:wl,m:ml}){
       <div className="dh"><span className="ib" style={{'--tn':'var(--grn)'}}><Icon n="layers"/></span><h2>{t('d.t')}</h2></div>
       <label htmlFor="fb">{t('d.b')}</label><input id="fb" className="in" value={b} onChange={e=>setB(e.target.value)} required/>
       <label htmlFor="fm">{t('d.m')}</label><input id="fm" className={'in'+(badM?' er':'')} aria-invalid={badM} inputMode="decimal" value={m} onChange={e=>setM(e.target.value)} aria-describedby="fmh" required/>
-      <p className={badM?'er-t':'mut'} id="fmh">{t(ml!=null&&!badM?'d.ma':'d.mh')}</p>
+      <p className={badM?'er-t':'mut'} id="fmh">{t(badM?'d.mh':ml!=null?'d.ma':ml===null?'d.mn':'d.mh')}</p>
       <label htmlFor="fw">{t('d.w')}</label><input id="fw" className="in" value={w} readOnly={wl!==null} onChange={e=>setW(e.target.value)} inputMode="decimal" aria-describedby="fwh"/>
       <p className="mut" id="fwh">{t(wl===null?'d.wm':'d.wh')}</p>
       <p style={{margin:'12px 0',fontWeight:600}}>{ok?t('d.tw',{w:f0(targetW(wv,mv))}):'—'}</p>

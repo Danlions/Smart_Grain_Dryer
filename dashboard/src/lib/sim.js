@@ -16,6 +16,7 @@ export const kOf=(S,r)=>S.live?(r>0&&S.M>TG?Math.log((S.M-Me)/(TG-Me))/r:0):kr(S
 export const hist=(S,fn)=>S.H.map(p=>[p.t,fn(p)])
 export const isStale=S=>S.age>9
 export function alertOf(S){
+  if(S.err)return{lv:'bad',k:S.err==='denied'?'a.den':'a.net'}
   if(isStale(S))return{lv:'bad',k:'a.off'}
   if(S.ov)return{lv:'bad',k:'a.over',p:{T:S.T}}
   if(S.bad)return{lv:'warn',k:S.live?'a.bad2':'a.bad'}
@@ -44,7 +45,7 @@ function begin(S,{batch,m0,w0}){
   log(S,'l.sess',{id:c.id,b:batch,m:m0})
 }
 export function create(){
-  const S={ss:[],log:[],n:0,off:false,bad:false,age:0}
+  const S={ss:[],log:[],n:0,off:false,bad:false,age:0,simM:Math.round((24+Math.random()*5)*10)/10}
   begin(S,{batch:'B01',m0:29.7,w0:1420})
   while(S.M>19.5)step(S)
   return S
