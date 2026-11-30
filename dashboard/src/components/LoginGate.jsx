@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {motion} from 'motion/react'
 import Card from './Card'
 import LangToggle from './LangToggle'
 import Title from './Title'
