@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react'
 import {motion,useReducedMotion} from 'motion/react'
 import Card from '../components/Card'
-import Title,{Badge} from '../components/Title'
+import Title from '../components/Title'
 import LineChart from '../components/LineChart'
 import LineKey from '../components/LineKey'
 import {Duration,f0,f1} from '../lib/format'
@@ -19,7 +19,7 @@ function Eta({r,ok,done,active,sig}){
     const id=setTimeout(()=>setCalc(false),1000)   // sig berubah lagi saat proses berjalan: timer diulang
     return()=>clearTimeout(id)
   },[calc,ps])
-  return <div><div className="hi" style={{gap:8}}><Badge icon="clock" tone="var(--gold)"/><p className="mut">{t('h.rem')}</p></div>
+  return <div><Title icon="clock" tone="var(--gold)" style={{marginBottom:6}}>{t('h.rem')}</Title>
     <p className={'big eta'+(target!=null||calc?'':' inv')}>{calc
       ?<span key="c" className="dots" role="status" aria-label={t('h.calc')}><i/><i/><i/></span>
       :<span key="n" className="pop">{target!=null?<Duration m={target}/>:!ok?t('inv'):<small>{active?t('wait'):'—'}</small>}</span>}</p></div>
