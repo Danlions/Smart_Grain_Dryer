@@ -14,8 +14,10 @@ h1{font-size:30px;margin:0;font-weight:700;letter-spacing:-.01em;text-shadow:0 2
 .chip.ok{background:rgba(20,120,75,.55);color:#d5ffea}.chip.warn{background:rgba(130,90,0,.6);color:#ffecc0}.chip.bad{background:rgba(150,40,25,.65);color:#ffe3dc}
 .al{border-radius:16px;padding:12px 18px;font-size:14px;background:rgba(8,32,44,.72);border:1px solid rgba(255,255,255,.4)}
 .al.warn{background:rgba(120,82,0,.65);color:#ffecc0;font-weight:600}.al.bad{background:rgba(140,35,22,.7);color:#ffe3dc;font-weight:600}.al.ok{background:rgba(12,100,62,.65);color:#d5ffea;font-weight:600}
-.g{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:14px;align-items:start}
 .c{height:100%;background:var(--gl);border:1px solid var(--ln);border-radius:24px;padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 34px rgba(0,25,35,.22)}
+/* Card event log: tidak memanjang mengikuti tinggi grid row; konten di-clip agar animasi masuk/keluar tidak mendorong card */
+.ev{align-self:start}.ev>.c{height:auto}
 @supports not (backdrop-filter:blur(1px)){.c,.chip,.dlg{background:rgba(12,36,44,.85)}.nav,.fp{background:rgba(226,240,248,.92)}}
 .s4{grid-column:span 4}.s6{grid-column:span 6}.s8{grid-column:span 8}.s12{grid-column:span 12}
 @media (max-width:960px){.s4,.s6,.s8{grid-column:span 12}}@media (min-width:600px) and (max-width:960px){.m4{grid-column:span 6}}
