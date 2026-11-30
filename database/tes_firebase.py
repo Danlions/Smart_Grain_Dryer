@@ -26,10 +26,10 @@ def _load_env(path=None):
 
 _load_env()
 
-API_KEY = os.environ.get("FIREBASE_API_KEY", "ISI_WEB_API_KEY")
-DB_URL = os.environ.get("FIREBASE_DB_URL", "https://NAMA-PROJECT-default-rtdb.asia-southeast1.firebasedatabase.app").rstrip("/")
-EMAIL = os.environ.get("FIREBASE_EMAIL", "ISI_EMAIL_AKUN_SKRIP")
-PASSWORD = os.environ.get("FIREBASE_PASSWORD", "ISI_PASSWORD")
+API_KEY = os.environ.get("FIREBASE_API_KEY")
+DB_URL = os.environ.get("FIREBASE_DB_URL").rstrip("/")
+EMAIL = os.environ.get("FIREBASE_EMAIL")
+PASSWORD = os.environ.get("FIREBASE_PASSWORD")
 
 TEST_PATH = "readings/TES"  # node uji, dihapus lagi di akhir
 
