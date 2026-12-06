@@ -12,9 +12,9 @@
     },
     "active_session": { ".read": "auth != null", ".write": "auth.uid === 'HOCpdC8VSFb0YnRWAuMPkuhfi192'" },
     "commands":       { ".read": "auth != null", ".write": "auth.uid === 'HOCpdC8VSFb0YnRWAuMPkuhfi192'" },
-    "readings":       { ".read": "auth != null", ".write": "auth.uid === 'vJabHnW25oMcYotVQGnBxP6dtL93'" },
+    "readings":       { ".read": "auth != null", ".write": "auth.uid === 'vJabHnW25oMcYotVQGnBxP6dtL93' || auth.uid === 'HOCpdC8VSFb0YnRWAuMPkuhfi192'" },
     "device_status":  { ".read": "auth != null", ".write": "auth.uid === 'vJabHnW25oMcYotVQGnBxP6dtL93'" },
-    "predictions":    { ".read": "auth != null", ".write": "auth.uid === 'ulBAxF9vwDaPpW0Lx0d9b1QR5PO2'" },
+    "predictions":    { ".read": "auth != null", ".write": "auth.uid === 'ulBAxF9vwDaPpW0Lx0d9b1QR5PO2' || auth.uid === 'HOCpdC8VSFb0YnRWAuMPkuhfi192'" },
     "events":         { ".read": "auth != null", ".write": "auth.uid === 'HOCpdC8VSFb0YnRWAuMPkuhfi192' || auth.uid === 'vJabHnW25oMcYotVQGnBxP6dtL93' || auth.uid === 'ulBAxF9vwDaPpW0Lx0d9b1QR5PO2'" }
   }
 }

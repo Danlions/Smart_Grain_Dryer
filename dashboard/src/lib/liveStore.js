@@ -60,15 +60,17 @@ export function createLive({onAuth,onChange}){
         await fb.patch('sessions/'+c.id,{status:'stop',end_time:now});await fb.del('active_session')
         await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,'session_stop',now)])}
       if(type==='clear_live'){
-        await Promise.all([fb.del('readings/LIVE').catch(()=>{}),fb.del('readings/monitor').catch(()=>{})])
-        delete d.readings.LIVE;delete d.readings.monitor;delete d.readings._raw;d.monReadings={};rebuild()}
+        delete d.readings.LIVE;delete d.readings.monitor;delete d.readings._raw;d.monReadings={};rebuild()
+        await Promise.all([fb.del('readings/LIVE'),fb.del('readings/monitor').catch(()=>{})])
+        d.err=null;return}
       if(type==='clear'&&!run){
+        const ids=Object.keys(d.sessions||{})
+        d.sessions={};d.active=null;for(const id of ids)delete d.readings[id]
+        d.fin={};d.preds={};d.events={};rebuild()
         await Promise.all([fb.del('active_session'),fb.del('sessions'),fb.del('events'),
           fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,session_id:null,ts:now}),
-          fb.del('predictions').catch(()=>{})])
-        for(const id of Object.keys(d.sessions||{}))fb.del('readings/'+id).catch(()=>{})
-        d.sessions={};d.active=null;for(const id of Object.keys(d.readings)){if(id!=='LIVE'&&id!=='monitor'&&id!=='_raw')delete d.readings[id]}
-        d.fin={};d.preds={};d.events={};rebuild()}
+          fb.del('predictions'),...ids.map(id=>fb.del('readings/'+id))])
+        d.err=null;return}
       d.err=null
     }catch(e){fail(e)}
     await load()
