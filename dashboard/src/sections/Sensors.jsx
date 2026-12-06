@@ -9,8 +9,9 @@ export default function Sensors({S}){
     <table className="tb"><thead><tr><th>{t('s.s')}</th><th>{t('s.te')}</th><th>{t('s.h')}</th></tr></thead><tbody>
       {[0,1,2].map(i=>{
         const badSim=(i===0&&S.bad1)||(i===1&&S.bad2)||(i===2&&S.bad)
-        const x=S.live?s.T[i]==null||s.R[i]==null:badSim
-        return <tr key={i}><td>SHT31 #{i+1}</td><td style={x?{color:'var(--amb)'}:null}>{x?t('inv'):f1(s.T[i])+' °C'}</td><td>{x?'—':Math.round(s.R[i])+' %'}</td></tr>
+        const empty=S.live&&S.H.length===0&&s.T[i]==null&&s.R[i]==null
+        const x=S.live?!empty&&(s.T[i]==null||s.R[i]==null):badSim
+        return <tr key={i}><td>SHT31 #{i+1}</td><td style={x?{color:'var(--amb)'}:null}>{empty?'—':x?t('inv'):f1(s.T[i])+' °C'}</td><td>{empty||x?'—':Math.round(s.R[i])+' %'}</td></tr>
       })}
     </tbody></table></Card>
 }

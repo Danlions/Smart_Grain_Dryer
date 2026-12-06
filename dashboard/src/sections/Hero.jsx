@@ -30,8 +30,8 @@ export default function Hero({S}){
   const xm=Math.max(S.t,ok&&r?S.t+r:S.t*1.4,1)
   return <Card cls="s8" label={t('h.rem')}>
     <div className="hero"><Eta r={r} ok={ok} done={S.done} active={S.active} sig={''+S.h+S.f+S.d}/>
-      <div className="stats"><div><span className="mut">{t('mo')}</span><b>{f1(S.M)}%</b><span className="mut">{t('tg')}</span></div>
-      <div><span className="mut">{t('wt')}</span><b>{f0(weight(S))} g</b><span className="mut">{t('w0',{w:f0(S.w0)})}</span></div></div></div>
+      <div className="stats"><div><span className="mut">{t('mo')}</span><b>{S.live&&S.H.length===0&&S.lastM==null?'—':f1(S.M)+'%'}</b><span className="mut">{t('tg')}</span></div>
+      <div><span className="mut">{t('wt')}</span><b>{S.live&&S.H.length===0&&S.lastW==null?'—':f0(weight(S))+' g'}</b><span className="mut">{t('w0',{w:f0(S.w0)})}</span></div></div></div>
     <div className="mut" style={{display:'flex',justifyContent:'space-between'}}><span>{t('pg')}</span><span>{Math.round(pr)}%</span></div>
     <div className="bar" role="progressbar" aria-label={t('pg')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pr)}>
       {/* pegas: bar bergerak mulus ke nilai baru, jadi pembaruan tiap 3 detik terbaca sebagai gerak, bukan lompatan */}

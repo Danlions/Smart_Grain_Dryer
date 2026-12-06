@@ -8,7 +8,7 @@ import {f0,f1} from '../lib/format'
 import {useT} from '../lib/i18n'
 export default function SessionBar({S,act}){
   const t=useT(),c=S.cur,[dlg,setDlg]=useState(false),[stopDlg,setStopDlg]=useState(false)
-  const noSession=!c
+  const noSession=!c||c.st==='none'
   const st=noSession?['ss.none','']:{run:['ss.run','ok'],done:['ss.done','ok'],stop:['ss.stop','warn']}[c.st]||['ss.none','']
   return <><Card cls="s12" label={t('ss.t',{id:noSession?'—':c.id})}>
     <div className="sb"><div><Title icon="layers" tone="var(--grn)" style={{margin:0}}>{t('ss.t',{id:noSession?'—':c.id})} <span className={'chip '+st[1]}>{t(st[0])}</span></Title><p className="mut">{noSession?t('ss.nb'):t('ss.b',{b:c.batch})}</p></div>
