@@ -1,4 +1,4 @@
-// Penyimpan data langsung dari Firebase: ambil berkala (tiap 3 detik, sama dengan interval kirim ESP32), tulis aksi pengguna.
+// Penyimpan data langsung dari Firebase: ambil berkala (tiap 15 detik, sama dengan interval kirim ESP32), tulis aksi pengguna.
 // Terpisah dari React agar bisa diuji; hooks/useDryerLive.js hanya membungkusnya.
 import * as fb from './firebase'
 import {build,pickCur,sessionIds} from './live'
@@ -6,20 +6,37 @@ import {pad,targetW} from './sim'
 export const DEV='esp32_1'
 const HEAD={h:'heater',f:'fan',d:'motor'}
 export function createLive({onAuth,onChange}){
-  const d={readings:{},fin:{},loaded:false,err:null}
+  const d={readings:{},monReadings:{},fin:{},loaded:false,err:null}
   let S=build({},Date.now()/1000,{loaded:false}),busy=false,timer=null,dead=false
   const rebuild=()=>{S=build(d,Date.now()/1000,{loaded:d.loaded,err:d.err,logout:onAuth});if(!dead&&onChange)onChange()}
   const fail=e=>{if(e.message==='AUTH'){dead=true;clearInterval(timer);onAuth&&onAuth()}else d.err=e.message==='DENIED'?'denied':'net'}
   async function load(){
     if(busy)return;busy=true
     try{
-      const[sessions,active,device,commands]=await Promise.all([fb.get('sessions'),fb.get('active_session'),fb.get('device_status/'+DEV),fb.get('commands/'+DEV)])
+      const[sessions,active,device,commands,rKeys]=await Promise.all([fb.get('sessions'),fb.get('active_session'),fb.get('device_status/'+DEV),fb.get('commands/'+DEV),fb.get('readings','&shallow=true')])
       Object.assign(d,{sessions:sessions||{},active,device,commands})
       for(const id of Object.keys(d.sessions)){
         const run=(d.sessions[id]||{}).status==='run',rd=d.readings[id]
         if(!rd||(!run&&!d.fin[id])){d.readings[id]=(await fb.get('readings/'+id))||{};d.fin[id]=!run}   // sesi baru atau baru selesai: ambil lengkap sekali
         else if(run){const ks=Object.keys(rd).sort(),last=ks[ks.length-1]   // sesi berjalan: hanya yang lebih baru dari yang sudah ada
           Object.assign(rd,(await fb.get('readings/'+id,last?fb.q$key(fb.qStart(last)):''))||{})}}
+      // Mode monitoring tanpa sesi: ambil node readings di luar daftar sessions (mis. readings/monitor atau timestamp langsung)
+      const extraKeys=Object.keys(rKeys||{}).filter(k=>!d.sessions[k])
+      const flatTs=extraKeys.filter(k=>Number.isFinite(Number(k)))
+      if(flatTs.length){
+        const rd=d.readings._raw||(d.readings._raw={}),ks=Object.keys(rd).sort(),last=ks[ks.length-1]
+        const res=(await fb.get('readings',fb.q$key(last?fb.qStart(last):'&limitToLast=120')))||{}
+        for(const k of Object.keys(res))if(Number.isFinite(Number(k)))rd[k]=res[k]
+      }
+      for(const k of extraKeys.filter(k=>!Number.isFinite(Number(k)))){
+        const rd=d.readings[k]||(d.readings[k]={}),ks=Object.keys(rd).sort(),last=ks[ks.length-1]
+        Object.assign(rd,(await fb.get('readings/'+k,last?fb.q$key(fb.qStart(last)):''))||{})
+      }
+      // Jika ESP32 hanya menulis ke device_status, simpan titik monitoring di memori agar grafik tetap terisi
+      if(device&&['temp_1','temp_2','temp_3','rh_1','weight_g','soil_mv','moisture_pct'].some(k=>device[k]!=null)){
+        const ts=Math.floor(typeof device.last_seen==='number'&&Number.isFinite(device.last_seen)?device.last_seen:Date.now()/1000)
+        d.monReadings[ts]=device
+      }
       const cur=pickCur(d.sessions,d.active)
       d.preds=cur?(await fb.get('predictions/'+cur,fb.q$key('&limitToLast=1')))||{}:{}
       d.events=cur?(await fb.get('events/'+cur,fb.q$key('&limitToLast=30')))||{}:{}
@@ -46,5 +63,5 @@ export function createLive({onAuth,onChange}){
     }catch(e){fail(e)}
     await load()
   }
-  return{get:()=>S,act,load,start(){dead=false;load();timer=setInterval(load,3000)},stop(){dead=true;clearInterval(timer)}}
+  return{get:()=>S,act,load,start(){dead=false;load();timer=setInterval(load,15000)},stop(){dead=true;clearInterval(timer)}}
 }

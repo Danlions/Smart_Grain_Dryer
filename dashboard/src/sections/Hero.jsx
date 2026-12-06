@@ -36,7 +36,10 @@ export default function Hero({S}){
     <div className="bar" role="progressbar" aria-label={t('pg')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pr)}>
       {/* pegas: bar bergerak mulus ke nilai baru, jadi pembaruan tiap 3 detik terbaca sebagai gerak, bukan lompatan */}
       <motion.i initial={{width:'0%'}} animate={{width:pr+'%'}} transition={{type:'spring',stiffness:80,damping:20}}/></div>
-    <Title icon="drop" tone="var(--gold)">{t('mc')}</Title>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+      <Title icon="drop" tone="var(--gold)">{t('mc')}</Title>
+      <span className="mut" style={{fontVariantNumeric:'tabular-nums'}}>soil_mv: <b>{S.soilMv!=null?(Number.isInteger(S.soilMv)?f0(S.soilMv):f1(S.soilMv))+' mV':'—'}</b></span>
+    </div>
     <LineChart y0={10} y1={Math.max(30,Math.ceil(S.m0/5)*5)} xmax={xm} label={t('mca')} hl={[{v:TG,c:'var(--grn)'}]}
       series={[{d:pj,c:'var(--gold)',da:'6 4',w:2,name:t('k.p'),unit:'%'},{d:hist(S,p=>p.m),c:'var(--gold)',name:t('mo'),unit:'%'}]}/>
     <div className="lg"><LineKey c="var(--gold)">{t('k.m')}</LineKey><LineKey c="var(--gold)" da="6 4" w={2}>{t('k.p')}</LineKey><LineKey c="var(--grn)" da="5 4" w={2}>{t('k.t')}</LineKey></div>

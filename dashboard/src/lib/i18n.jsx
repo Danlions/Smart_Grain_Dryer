@@ -4,7 +4,7 @@ import {setLoc} from './format'
 const D={
 sim:['Simulasi, bukan data pengukuran','Simulation, not measured data'],
 st:['Status: {s}','Status: {s}'],'st.dry':['Mengeringkan','Drying'],'st.done':['Selesai','Finished'],'st.over':['Overheating','Overheating'],'st.hoff':['Heater mati','Heater off'],'st.stop':['Dihentikan','Stopped'],
-on:['ESP32 online, data {n} detik lalu','ESP32 online, data {n}s ago'],off:['ESP32 offline, data terakhir {n} detik lalu','ESP32 offline, last data {n}s ago'],
+on:['ESP32 online','ESP32 online'],off:['ESP32 offline','ESP32 offline'],
 'nav.d':['Dasbor','Dashboard'],'nav.h':['Riwayat','History'],'ld':['Memuat {p}…','Loading {p}…'],'nav.l':['Halaman','Pages'],lang:['Bahasa','Language'],'lang.id':['Bahasa Indonesia','Bahasa Indonesia'],'lang.en':['English','English'],
 'a.none':['Tidak ada peringatan.','No alerts.'],'a.off':['Koneksi ESP32 terputus. Prediksi dan rekomendasi tidak valid sampai data masuk lagi.','ESP32 connection lost. Prediction and recommendation are invalid until data arrives again.'],
 'a.over':['Overheating: suhu mencapai {T} °C. ESP32 mematikan heater secara lokal.','Overheating: temperature reached {T} °C. The ESP32 cut the heater locally.'],

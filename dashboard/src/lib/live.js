@@ -14,9 +14,9 @@ export function pointsOf(raw,c){
   return Object.keys(raw||{}).filter(k=>Number.isFinite(Number(k))).sort((a,b)=>a-b).map(k=>{
     const r=raw[k]||{},ts=Number(k)
     const T=[1,2,3].map(i=>nm(r['temp_'+i],0,100)),R=[1,2,3].map(i=>nm(r['rh_'+i],0,100)),w=nm(r.weight_g,0,1e6)
-    // kadar air dari berat: m = 1 - massa_kering / berat_sekarang (massa kering = berat_awal x (1 - KA_awal))
-    const m=w&&c.wd?Math.max(0,Math.min(100,(1-c.wd/w)*100)):null
-    return{ts,t:Math.max(0,(ts-c.t0)/60),T,R,h:avg(R),w,m,ok:(r.sensor_status??'OK')==='OK',hOn:Boolean(r.heater_on),fOn:Boolean(r.fan_on),dOn:Boolean(r.motor_on),rpm:num(r.rpm)}})
+    // kadar air: pakai moisture_pct langsung jika ada, atau hitung dari berat
+    const m=nm(r.moisture_pct,0,100)??(w&&c.wd?Math.max(0,Math.min(100,(1-c.wd/w)*100)):null)
+    return{ts,t:Math.max(0,(ts-c.t0)/60),T,R,h:avg(R),w,m,soilMv:num(r.soil_mv),ok:(r.sensor_status??'OK')==='OK',hOn:Boolean(r.heater_on),fOn:Boolean(r.fan_on),dOn:Boolean(r.motor_on),rpm:num(r.rpm)}})
 }
 
 function sessionOf(id,s,raw,now){
@@ -42,23 +42,42 @@ function eventOf(key,e,c){
 
 const NO_SESSION={id:'—',batch:'—',m0:0,w0:0,wd:0,wt:0,st:'none',H:[],tEnd:0,trainable:null,end:null,mode:'auto'}
 
+function pickMonRaw(db){
+  const sess=db.sessions||{},rd=db.readings||{}
+  const extra=Object.keys(rd).filter(k=>!sess[k]&&rd[k]&&Object.keys(rd[k]).some(t=>Number.isFinite(Number(t))))
+  if(extra.length){const out={};extra.forEach(k=>Object.assign(out,rd[k]));return out}
+  return db.monReadings||{}
+}
+
 export function build(db,now,o={}){
   const sess=db.sessions||{},curId=pickCur(sess,db.active)
   const ss=sessionIds(sess).map(id=>sessionOf(id,sess[id],(db.readings||{})[id],now))
   const c=ss.find(x=>x.id===curId)||{...NO_SESSION,t0:now,start:new Date(now*1000)}
-  const last=c.H[c.H.length-1]||null,dev=db.device||{},run=c.st==='run'
+  const dev=db.device||{},run=c.st==='run'
+  let H=c.H
+  if(!run){
+    const monRaw=pickMonRaw(db),monKeys=Object.keys(monRaw).map(Number).filter(Number.isFinite).sort((a,b)=>a-b)
+    if(monKeys.length){
+      const m0=c.m0||nm(dev.moisture_pct,0,100)||0,w0=c.w0||num(dev.weight_g)||0
+      H=pointsOf(monRaw,{t0:monKeys[0],wd:w0*(1-m0/100)})
+    }
+  }
+  const last=H[H.length-1]||null
   const seen=Math.max(last?last.ts:0,num(dev.last_seen)||0)
   const age=o.loaded===false?0:seen?Math.max(0,Math.round(now-seen)):NONE
-  const tv=last?last.T.filter(x=>x!=null):[]
-  const bad=last?!last.ok||last.T.some(x=>x==null)||last.R.some(x=>x==null):false
+  const devT=[1,2,3].map(i=>nm(dev['temp_'+i],0,100)),devR=[1,2,3].map(i=>nm(dev['rh_'+i],0,100))
+  const sT=last?last.T:devT,sR=last?last.R:devR
+  const tv=sT.filter(x=>x!=null)
+  const bad=last?!last.ok||sT.some(x=>x==null)||sR.some(x=>x==null):false
   // prediksi hanya dianggap baru bila dihitung dari pembacaan terkini dan data masih mengalir; jangan tampilkan prediksi lama seolah baru
   const pk=Object.keys(db.preds||{}).sort().pop(),p=pk?db.preds[pk]:null,pts=p?(num(p.based_on_reading_ts)??Number(pk)):null
-  const fresh=Boolean(run&&p&&Number.isFinite(pts)&&last&&last.ts-pts<=20&&age<=9)
+  const fresh=Boolean(run&&p&&Number.isFinite(pts)&&last&&last.ts-pts<=60&&age<=45)
   const pred={fresh,r:fresh?num(p.remaining_time_min):null,rec:fresh?num(p.recommended_temp_c):null}
   const log=Object.entries(db.events||{}).filter(([,e])=>e).map(([k,e])=>eventOf(k,e,c)).sort((a,b)=>b.ts-a.ts||b.id.localeCompare(a.id)).slice(0,30)
-  return{live:true,ss,cur:c,H:c.H,active:run,done:c.st==='done',stopped:c.st==='stop',
-    t:last?last.t:0,M:last&&last.m!=null?last.m:c.m0,m0:c.m0,w0:c.w0,wd:c.wd,T:avg(tv)??0,mode:c.mode,
-    h:run&&last?last.hOn:false,f:run&&last?last.fOn:false,d:run&&last?last.dOn:false,rpm:run&&last?last.rpm||0:0,
-    ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>9,age,sT:last?last.T:[null,null,null],sR:last?last.R:[null,null,null],
-    lastW:num(dev.weight_g)??(run&&last?last.w:null),lastM:nm(dev.moisture_pct,0,100),pred,log,err:o.err||null,logout:o.logout}
+  const liveM=(last&&last.m!=null?last.m:null)??nm(dev.moisture_pct,0,100)??c.m0
+  return{live:true,ss,cur:c,H,active:run,done:c.st==='done',stopped:c.st==='stop',
+    t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:c.mode,
+    h:last?last.hOn:Boolean(dev.heater_on),f:last?last.fOn:Boolean(dev.fan_on),d:last?last.dOn:Boolean(dev.motor_on),rpm:(last?last.rpm:null)??num(dev.rpm)??0,
+    ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>45,age,sT,sR,
+    lastW:num(dev.weight_g)??(last?last.w:null),lastM:nm(dev.moisture_pct,0,100)??(last?last.m:null),soilMv:(last?last.soilMv:null)??num(dev.soil_mv),pred,log,err:o.err||null,logout:o.logout}
 }

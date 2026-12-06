@@ -5,7 +5,7 @@ export const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60)
 export const targetW=(w0,m0)=>w0*(1-m0/100)/(1-TG/100)   // berat_target = berat_awal x (1-KA_awal)/(1-0,14)
 export const rec=S=>Math.min(55,Math.round(42+(S.M-TG)*1.45))
 export const kr=S=>S.h?0.004*(S.T/52)**2*(S.d?1:.6)*(S.f?1:.7):0.0004*(S.d?1:.6)
-export const weight=S=>S.wd/(1-S.M/100)
+export const weight=S=>S.live&&S.lastW!=null?S.lastW:S.wd/(1-S.M/100)
 export const progress=S=>Math.max(0,Math.min(100,(S.m0-S.M)/(S.m0-TG)*100))
 export const remaining=S=>{const k=kr(S);return S.active&&S.h&&k>.002?Math.log((S.M-Me)/(TG-Me))/k:null}
 export const sensors=S=>{const r=20+(S.M-TG)*3.3;return{T:[S.T+.6,S.T+.1,S.T-.6],R:[r,r+2,r+3]}}
@@ -14,7 +14,7 @@ export const remOf=S=>S.live?(S.active&&S.pred.fresh?S.pred.r:null):remaining(S)
 export const recOf=S=>S.live?(S.pred.fresh?S.pred.rec:null):rec(S)
 export const kOf=(S,r)=>S.live?(r>0&&S.M>TG?Math.log((S.M-Me)/(TG-Me))/r:0):kr(S)   // laju yang membuat kurva proyeksi tepat sampai 14% pada waktu prediksi
 export const hist=(S,fn)=>S.H.map(p=>[p.t,fn(p)])
-export const isStale=S=>S.age>9
+export const isStale=S=>S.age>45
 export function alertOf(S){
   if(S.err)return{lv:'bad',k:S.err==='denied'?'a.den':'a.net'}
   if(isStale(S))return{lv:'bad',k:'a.off'}
