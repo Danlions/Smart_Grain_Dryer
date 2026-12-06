@@ -59,6 +59,11 @@ export function createLive({onAuth,onChange}){
       if(type==='stop'&&run){
         await fb.patch('sessions/'+c.id,{status:'stop',end_time:now});await fb.del('active_session')
         await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,'session_stop',now)])}
+      if(type==='clear'&&!run){
+        await Promise.all([fb.del('active_session'),fb.del('sessions'),fb.del('events'),
+          fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,session_id:null,ts:now}),
+          fb.del('readings').catch(()=>{}),fb.del('predictions').catch(()=>{})])
+        d.sessions={};d.active=null;d.readings={};d.monReadings={};d.fin={};d.preds={};d.events={}}
       d.err=null
     }catch(e){fail(e)}
     await load()
