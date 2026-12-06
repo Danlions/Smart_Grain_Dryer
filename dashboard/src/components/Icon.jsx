@@ -39,4 +39,4 @@ export const CsvIcon=()=><svg className="csv" viewBox="0 0 64 64" aria-hidden="t
 export const CsvAllIcon=()=><svg className="csv all" viewBox="-4 0 72 68" aria-hidden="true">
   <g transform="translate(-9 3) rotate(-12 32 34)"><FileArt c={C2}/></g><g transform="translate(9 3) rotate(12 32 34)"><FileArt c={C2}/></g><FileArt c={C1} txt/></svg>
 // Ikon "RAW": berkas dengan pita kuning bertuliskan RAW.
-export const CsvRawIcon=()=><svg className="csv" viewBox="0 0 64 64" aria-hidden="true"><FileArt c={C3} raw/></svg>
+export const CsvRawIcon=()=><svg className="csv all" viewBox="0 0 64 64" aria-hidden="true"><FileArt c={C3} raw/></svg>

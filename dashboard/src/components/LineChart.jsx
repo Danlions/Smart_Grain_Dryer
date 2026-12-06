@@ -11,7 +11,7 @@ const near=(d,tv)=>{let b=null,bd=1e9;for(const q of d){if(q[1]==null)continue;c
 export default function LineChart({series,y0,y1,xmax,label,hl=[]}){
   const t=useT(),reduce=useReducedMotion(),id='lc'+useId().replace(/[^a-z0-9]/gi,''),W=320,H=140,L=34,R=8,T=8,B=20,ys=y1-y0
   const [tv,setTv]=useState(null)   // waktu (menit) di bawah penunjuk; null = tidak sedang disorot
-  const X=v=>L+v/xmax*(W-L-R),Y=v=>T+(1-(v-y0)/ys)*(H-T-B)
+  const xs=xmax>0?xmax:1,X=v=>L+v/xs*(W-L-R),Y=v=>T+(1-(v-y0)/ys)*(H-T-B)
   const fade={h:{opacity:0},s:{opacity:1,transition:{duration:.45}}}
   const move=e=>{const b=e.currentTarget.getBoundingClientRect(),vx=(e.clientX-b.left)/b.width*W
     setTv(Math.max(0,Math.min(xmax,(vx-L)/(W-L-R)*xmax)))}

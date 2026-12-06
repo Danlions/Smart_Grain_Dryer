@@ -5,7 +5,8 @@ import LineKey from '../components/LineKey'
 import {useT} from '../lib/i18n'
 import {LIM,hist} from '../lib/sim'
 export default function Charts({S}){
-  const t=useT(),x=Math.max(S.t,1),col=['var(--s1)','var(--s2)','var(--s3)'],da=['','6 4','2 4']
+  const t=useT(),x=Math.max(S.t,0),col=['var(--s1)','var(--s2)','var(--s3)'],da=['','6 4','2 4']
+  const avgT=p=>{const v=p.T.filter((_,i)=>!(!S.live&&i===2&&S.bad)).filter(q=>q!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
   /* Realtime weight chart dimatikan (hardware tidak membaca berat realtime):
   const ws=S.H.map(p=>p.w).filter(v=>v!=null),wMin=Math.min(S.cur?.wt||Infinity,...ws),wMax=Math.max(S.w0||0,...ws,100)
   const wy0=Number.isFinite(wMin)&&wMin>0?Math.max(0,Math.floor(wMin/20)*20-20):0,wy1=Math.max(wy0+20,Math.ceil(wMax/20)*20)
@@ -13,10 +14,10 @@ export default function Charts({S}){
   return <>
     <Card cls="s6 m4" label={t('g.t')}><Title icon="thermo" tone="var(--heat)">{t('g.t')}</Title>
       <LineChart y0={20} y1={70} xmax={x} label={t('g.ta')} hl={[{v:LIM,c:'var(--heat)'}]}
-        series={[0,1,2].map(i=>({d:S.H.map(p=>[p.t,!S.live&&i===2&&S.bad?null:p.T[i]]),c:col[i],da:da[i],w:2,name:t('g.'+(i+1)),unit:'°C'}))}/>
-      <div className="lg">{[0,1,2].map(i=><LineKey key={i} c={col[i]} da={da[i]} w={2}>{t('g.'+(i+1))}</LineKey>)}<LineKey c="var(--heat)" da="5 4" w={2}>{t('g.lim')}</LineKey></div></Card>
+        series={[...[0,1,2].map(i=>({d:S.H.map(p=>[p.t,!S.live&&i===2&&S.bad?null:p.T[i]]),c:col[i],da:da[i],w:2,name:t('g.'+(i+1)),unit:'°C'})),{d:hist(S,avgT),c:'var(--gold)',w:2.2,name:t('g.rn'),unit:'°C'}]}/>
+      <div className="lg">{[0,1,2].map(i=><LineKey key={i} c={col[i]} da={da[i]} w={2}>{t('g.'+(i+1))}</LineKey>)}<LineKey c="var(--gold)" w={2.2}>{t('g.rn')}</LineKey><LineKey c="var(--heat)" da="5 4" w={2}>{t('g.lim')}</LineKey></div></Card>
     <Card cls="s6 m4" label={t('g.r')} delay={.08}><Title icon="cloud" tone="var(--hum)">{t('g.r')}</Title>
-      <LineChart y0={20} y1={80} xmax={x} label={t('g.ra')} series={[{d:hist(S,p=>p.h),c:'var(--hum)',name:t('g.rn'),unit:'%'}]}/><div className="lg"><LineKey c="var(--hum)">{t('g.rn')}</LineKey></div></Card>
+      <LineChart y0={20} y1={80} xmax={x} label={t('g.ra')} series={[{d:hist(S,p=>p.R?.[0]??p.h),c:'var(--hum)',name:t('g.1'),unit:'%'}]}/><div className="lg"><LineKey c="var(--hum)">{t('g.1')}</LineKey></div></Card>
     {/* Realtime weight chart dimatikan (hardware tidak membaca berat realtime):
     <Card cls="s4 m4" label={t('g.w')} delay={.16}><Title icon="weight" tone="var(--s3)">{t('g.w')}</Title>
       <LineChart y0={wy0} y1={wy1} xmax={x} label={t('g.wa')} series={[{d:hist(S,p=>p.w),c:'var(--s3)',name:t('wt'),unit:'g',dec:0}]}/><div className="lg"><LineKey c="var(--s3)">{t('g.wn')}</LineKey></div></Card>

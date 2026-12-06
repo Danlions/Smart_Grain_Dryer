@@ -5,8 +5,6 @@ import Toggle from '../components/Toggle'
 import StartDialog from '../components/StartDialog'
 import StopDialog from '../components/StopDialog'
 import ClearDialog from '../components/ClearDialog'
-import {CsvRawIcon} from '../components/Icon'
-import {downloadLiveRaw} from '../lib/csv'
 import {f0,f1} from '../lib/format'
 import {useT} from '../lib/i18n'
 export default function SessionBar({S,act}){
@@ -19,7 +17,6 @@ export default function SessionBar({S,act}){
       {!noSession&&<div className="stats"><div><span className="mut">{t('ss.m0')}</span><b>{f1(c.m0)}%</b></div><div><span className="mut">{t('ss.w0')}</span><b>{f0(c.w0)} g</b></div><div><span className="mut">{t('ss.wt')}</span><b>{f0(c.wt)} g</b></div></div>}
       <div className="sc" style={{alignItems:'center'}}>
         {!noSession&&S.active&&<Toggle className="b stop" onClick={()=>setStopDlg(true)}>{t('ss.end')}</Toggle>}
-        {(hasLive||S.H.length>0)&&<Toggle className="b sm" title={t('ex.raw.t')} aria-label={t('ex.raw')} onClick={()=>downloadLiveRaw(S.liveRaw,S.H)}><CsvRawIcon/></Toggle>}
         {!S.active&&(hasLive||hasSess)&&<Toggle className="b" title={t('ss.clrh')} onClick={()=>setClrDlg(true)}>{t('ss.clr')}</Toggle>}
         <Toggle className="b go" disabled={S.active} title={S.active?t('ss.hint'):undefined} onClick={()=>setDlg(true)}>{t('ss.new')}</Toggle></div></div>
     {!noSession&&S.active&&<p className="mut" style={{marginTop:8}}>{t('ss.hint')}</p>}</Card>

@@ -27,7 +27,7 @@ function Eta({r,ok,done,active,sig}){
 export default function Hero({S}){
   const t=useT(),ok=!isStale(S),r=remOf(S),pr=progress(S),k=kOf(S,r)
   const pj=r?Array.from({length:25},(_,i)=>{const q=S.t+r*i/24;return[q,Me+(S.M-Me)*Math.exp(-(q-S.t)*k)]}):[]
-  const xm=Math.max(S.t,ok&&r?S.t+r:S.t*1.4,1)
+  const xm=Math.max(S.t,ok&&r?S.t+r:S.t*1.4,0)
   const soilPts=S.live?S.H.filter(p=>p.soilMv!=null):[],hasSoil=soilPts.length>0
   const sMin=hasSoil?Math.min(...soilPts.map(p=>p.soilMv)):0,sMax=hasSoil?Math.max(...soilPts.map(p=>p.soilMv)):0
   const my0=hasSoil?Math.max(0,Math.floor(sMin/100)*100-100):10,my1=hasSoil?Math.max(my0+200,Math.ceil(sMax/100)*100):Math.max(30,Math.ceil(S.m0/5)*5)
