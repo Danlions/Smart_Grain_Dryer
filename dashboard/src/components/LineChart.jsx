@@ -27,7 +27,7 @@ export default function LineChart({series,y0,y1,xmax,label,hl=[]}){
       <defs><clipPath id={id}><motion.rect x={L-3} y={0} height={H} variants={{h:{width:0},s:{width:W-L+3,transition:{duration:1.2,ease:EASE,delay:.3}}}}/></clipPath></defs>
       <motion.g variants={fade}>
         {[0,1,2].map(i=>{const v=y0+ys*i/2;return <g key={i}><line x1={L} x2={W-R} y1={Y(v)} y2={Y(v)} stroke="var(--ln)"/><text x={L-4} y={Y(v)+3} textAnchor="end">{Math.round(v)}</text></g>})}
-        <text x={L} y={H-5}>0</text><text x={W-R} y={H-5} textAnchor="end">{(xmax/60).toFixed(1)} {t('u.hr')}</text>
+        <text x={L} y={H-5}>0</text><text x={W-R} y={H-5} textAnchor="end">{(()=>{const m=Math.round(xmax),h=Math.floor(m/60),r=m%60;return h?(r?h+t('u.h')+' '+r+t('u.m'):h+t('u.h')):r+' '+t('u.m')})()}</text>
       </motion.g>
       <rect x={L} y={T} width={W-L-R} height={H-T-B} fill="transparent"/>
       <g clipPath={`url(#${id})`}>

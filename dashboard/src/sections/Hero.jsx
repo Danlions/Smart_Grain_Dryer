@@ -28,6 +28,9 @@ export default function Hero({S}){
   const t=useT(),ok=!isStale(S),r=remOf(S),pr=progress(S),k=kOf(S,r)
   const pj=r?Array.from({length:25},(_,i)=>{const q=S.t+r*i/24;return[q,Me+(S.M-Me)*Math.exp(-(q-S.t)*k)]}):[]
   const xm=Math.max(S.t,ok&&r?S.t+r:S.t*1.4,1)
+  const soilPts=S.live?S.H.filter(p=>p.soilMv!=null):[],hasSoil=soilPts.length>0
+  const sMin=hasSoil?Math.min(...soilPts.map(p=>p.soilMv)):0,sMax=hasSoil?Math.max(...soilPts.map(p=>p.soilMv)):0
+  const my0=hasSoil?Math.max(0,Math.floor(sMin/100)*100-100):10,my1=hasSoil?Math.max(my0+200,Math.ceil(sMax/100)*100):Math.max(30,Math.ceil(S.m0/5)*5)
   return <Card cls="s8" label={t('h.rem')}>
     <div className="hero"><Eta r={r} ok={ok} done={S.done} active={S.active} sig={''+S.h+S.f+S.d}/>
       <div className="stats"><div><span className="mut">{t('mo')}</span><b>{S.live&&S.H.length===0&&S.lastM==null?'—':f1(S.M)+'%'}</b><span className="mut">{t('tg')}</span></div>
@@ -36,12 +39,9 @@ export default function Hero({S}){
     <div className="bar" role="progressbar" aria-label={t('pg')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(pr)}>
       {/* pegas: bar bergerak mulus ke nilai baru, jadi pembaruan tiap 3 detik terbaca sebagai gerak, bukan lompatan */}
       <motion.i initial={{width:'0%'}} animate={{width:pr+'%'}} transition={{type:'spring',stiffness:80,damping:20}}/></div>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,flexWrap:'wrap'}}>
-      <Title icon="drop" tone="var(--gold)">{t('mc')}</Title>
-      <span className="mut" style={{fontVariantNumeric:'tabular-nums'}}>soil_mv: <b>{S.soilMv!=null?(Number.isInteger(S.soilMv)?f0(S.soilMv):f1(S.soilMv))+' mV':'—'}</b></span>
-    </div>
-    <LineChart y0={10} y1={Math.max(30,Math.ceil(S.m0/5)*5)} xmax={xm} label={t('mca')} hl={[{v:TG,c:'var(--grn)'}]}
-      series={[{d:pj,c:'var(--gold)',da:'6 4',w:2,name:t('k.p'),unit:'%'},{d:hist(S,p=>p.m),c:'var(--gold)',name:t('mo'),unit:'%'}]}/>
+    <Title icon="drop" tone="var(--gold)">{t('mc')}</Title>
+    <LineChart y0={my0} y1={my1} xmax={xm} label={t('mca')} hl={hasSoil?[]:[{v:TG,c:'var(--grn)'}]}
+      series={[{d:pj,c:'var(--gold)',da:'6 4',w:2,name:t('k.p'),unit:'%'},{d:hist(S,p=>hasSoil?p.soilMv:p.m),c:'var(--gold)',name:hasSoil?'soil_mv':t('mo'),unit:hasSoil?'mV':'%',dec:hasSoil?0:1}]}/>
     <div className="lg"><LineKey c="var(--gold)">{t('k.m')}</LineKey><LineKey c="var(--gold)" da="6 4" w={2}>{t('k.p')}</LineKey><LineKey c="var(--grn)" da="5 4" w={2}>{t('k.t')}</LineKey></div>
   </Card>
 }
