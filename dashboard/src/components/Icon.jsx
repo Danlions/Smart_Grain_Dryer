@@ -27,12 +27,16 @@ export function Live({k,on}){return <span className={'ai '+k+(on?' on':'')} styl
 // Ikon berkas CSV: kertas abu dengan pita hijau bertuliskan CSV (txt=true). Huruf digambar sebagai garis supaya tidak terpengaruh CSS teks svg.
 const C1={page:'#dbe3e8',fold:'#aebcc7',line:'#1fb35f',ear:'#0e6a39',band:'#15874c'}   // berkas depan
 const C2={page:'#c3cfd6',fold:'#a3b3bf',line:'#5fc98f',ear:'#1f8a55',band:'#2a9f66'}   // berkas di belakang (ikon "semua")
-const FileArt=({c,txt})=><>
+const C3={page:'#dbe3e8',fold:'#aebcc7',line:'#e8a828',ear:'#8c5b00',band:'#c98a12'}   // berkas raw data (kuning/amber)
+const FileArt=({c,txt,raw})=><>
   <path d="M18 5h20l13 13v30a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill={c.page}/><path d="M38 5l13 13H41a3 3 0 0 1-3-3z" fill={c.fold}/>
   <path d="M22 19h12M22 26h20M22 32h20" stroke={c.line} strokeWidth="3" strokeLinecap="round" fill="none"/>
   <rect x="6" y="33" width="12" height="9" rx="3" fill={c.ear}/><rect x="6" y="36" width="52" height="23" rx="5" fill={c.band}/>
-  {txt&&<g stroke="#dbe3e8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"><path d="M26 43.6C24.5 41.8 18.6 41.8 18.6 48s5.9 6.2 7.4 4.4"/><path d="M37 44c-1.3-1.8-6.2-1.7-6.2 1.2 0 3.2 6.6 1.7 6.6 5 0 2.9-5.3 3-6.8.8"/><path d="M41.5 42.6 46 53l4.5-10.4"/></g>}</>
+  {txt&&<g stroke="#dbe3e8" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none"><path d="M26 43.6C24.5 41.8 18.6 41.8 18.6 48s5.9 6.2 7.4 4.4"/><path d="M37 44c-1.3-1.8-6.2-1.7-6.2 1.2 0 3.2 6.6 1.7 6.6 5 0 2.9-5.3 3-6.8.8"/><path d="M41.5 42.6 46 53l4.5-10.4"/></g>}
+  {raw&&<g stroke="#fff8e0" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none"><path d="M16 53V42.6h4.2a2.8 2.8 0 0 1 0 5.6H16m3.2 0 3.6 4.8"/><path d="M26.5 53l3.6-10.4L33.7 53m-5.8-3.4h4.4"/><path d="M37.5 42.6 39.8 53l2.4-7.4L44.6 53l2.3-10.4"/></g>}</>
 export const CsvIcon=()=><svg className="csv" viewBox="0 0 64 64" aria-hidden="true"><FileArt c={C1} txt/></svg>
 // Ikon "semua CSV": berkas depan + dua berkas miring di belakangnya.
 export const CsvAllIcon=()=><svg className="csv all" viewBox="-4 0 72 68" aria-hidden="true">
   <g transform="translate(-9 3) rotate(-12 32 34)"><FileArt c={C2}/></g><g transform="translate(9 3) rotate(12 32 34)"><FileArt c={C2}/></g><FileArt c={C1} txt/></svg>
+// Ikon "RAW": berkas dengan pita kuning bertuliskan RAW.
+export const CsvRawIcon=()=><svg className="csv" viewBox="0 0 64 64" aria-hidden="true"><FileArt c={C3} raw/></svg>

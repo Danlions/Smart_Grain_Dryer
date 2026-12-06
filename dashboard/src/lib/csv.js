@@ -10,3 +10,15 @@ function save(text,name){
 }
 export const download=c=>save(toCsv(c),c.id+'.csv')
 export const downloadAll=ss=>save(toCsvAll(ss),'semua-sesi.csv')
+export function downloadLiveRaw(raw,H=[]){
+  const entries=Object.entries(raw||{}).filter(([k,v])=>Number.isFinite(Number(k))&&v&&typeof v==='object').sort((a,b)=>Number(a[0])-Number(b[0]))
+  if(entries.length){
+    const cols=[];entries.forEach(([,v])=>Object.keys(v).forEach(k=>{if(!cols.includes(k))cols.push(k)}))
+    const head=['timestamp','waktu_utc',...cols].join(',')
+    const rows=entries.map(([k,v])=>[k,new Date(Number(k)*1000).toISOString(),...cols.map(c=>v[c]==null?'':String(v[c]))].join(','))
+    return save([head,...rows].join('\n'),'live-raw.csv')
+  }
+  const head='waktu_menit,suhu_1_c,suhu_2_c,suhu_3_c,rh_rata_pct,berat_g,kadar_air_pct,soil_mv'
+  const rows=(H||[]).map(p=>[p.t,...p.T.map(v=>f(v,1)),f(p.h,1),f(p.w,1),f(p.m,2),f(p.soilMv,0)].join(','))
+  save([head,...rows].join('\n'),'live-raw.csv')
+}

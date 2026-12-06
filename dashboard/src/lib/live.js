@@ -53,10 +53,10 @@ export function build(db,now,o={}){
   const sess=db.sessions||{},curId=pickCur(sess,db.active)
   const ss=sessionIds(sess).map(id=>sessionOf(id,sess[id],(db.readings||{})[id],now))
   const c=ss.find(x=>x.id===curId)||{...NO_SESSION,t0:now,start:new Date(now*1000)}
-  const dev=db.device||{},run=c.st==='run'
+  const dev=db.device||{},run=c.st==='run',monRaw=pickMonRaw(db)
   let H=c.H
   if(!run){
-    const monRaw=pickMonRaw(db),monKeys=Object.keys(monRaw).map(Number).filter(Number.isFinite).sort((a,b)=>a-b)
+    const monKeys=Object.keys(monRaw).map(Number).filter(Number.isFinite).sort((a,b)=>a-b)
     if(monKeys.length){
       const m0=c.m0||nm(dev.moisture_pct,0,100)||0,w0=c.w0||num(dev.weight_g)||0
       H=pointsOf(monRaw,{t0:monKeys[0],wd:w0*(1-m0/100)})
@@ -79,5 +79,5 @@ export function build(db,now,o={}){
     t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:c.mode,
     h:last?last.hOn:Boolean(dev.heater_on),f:last?last.fOn:Boolean(dev.fan_on),d:last?last.dOn:Boolean(dev.motor_on),rpm:(last?last.rpm:null)??num(dev.rpm)??0,
     ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>45,age,sT,sR,
-    lastW:null/* realtime weight dimatikan: num(dev.weight_g)??(last?last.w:null) */,lastM:nm(dev.moisture_pct,0,100)??(last?last.m:null),soilMv:(last?last.soilMv:null)??num(dev.soil_mv),pred,log,err:o.err||null,logout:o.logout}
+    lastW:null/* realtime weight dimatikan: num(dev.weight_g)??(last?last.w:null) */,lastM:nm(dev.moisture_pct,0,100)??(last?last.m:null),soilMv:(last?last.soilMv:null)??num(dev.soil_mv),liveRaw:monRaw,hasLive:Object.keys(monRaw).length>0,pred,log,err:o.err||null,logout:o.logout}
 }

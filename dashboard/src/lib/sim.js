@@ -62,6 +62,7 @@ export function act(S,type,arg){
   if(type==='over'&&S.active){S.T=68;log(S,'l.ot')}
   if(type==='start'&&!S.active)begin(S,arg)
   if(type==='stop'&&S.active){S.stopped=true;end(S,'stop');log(S,'l.stop',{id:S.cur.id})}
+  if(type==='clear_live'&&!S.active)Object.assign(S,{H:[],t:0})
   if(type==='clear'&&!S.active)Object.assign(S,{ss:[],log:[],n:0,cur:null,H:[],M:0,m0:0,w0:0,wd:0,t:0,done:false,stopped:false})
   if(type==='reset')Object.assign(S,create())
 }
