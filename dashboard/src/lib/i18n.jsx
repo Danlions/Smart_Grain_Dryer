@@ -12,7 +12,7 @@ on:['ESP32 online','ESP32 online'],off:['ESP32 offline','ESP32 offline'],
 'a.done':['Pengeringan selesai. Berat target tercapai, gabah siap dikeluarkan.','Drying finished. Target weight reached, the grain is ready to unload.'],
 'a.stop':['Sesi dihentikan sebelum selesai. Datanya tidak dipakai untuk training.','Session stopped early. Its data is excluded from training.'],
 'h.calc':['Menghitung ulang…','Recalculating…'],'h.rem':['Prediksi sisa waktu (ML)','Predicted time left (ML)'],inv:['Tidak valid','Invalid'],wait:['menunggu heater','waiting for heater'],mo:['Kadar air','Moisture'],tg:['target 14%','target 14%'],
-wt:['Berat gabah','Grain weight'],w0:['berat awal {w} g','start weight {w} g'],pg:['Progress pengeringan','Drying progress'],mc:['Estimasi kadar air (%)','Estimated moisture (%)'],
+wt:['Berat gabah','Grain weight'],w0:['berat awal {w} g','start weight {w} g'],pg:['Progress pengeringan','Drying progress'],mc:['Estimasi kadar air (%)','Estimated moisture (%)'],'mc.mv':['Estimasi kadar air (mV)','Estimated moisture (mV)'],
 mca:['Grafik estimasi kadar air dengan proyeksi dan target 14 persen','Estimated moisture chart with projection and 14 percent target'],
 'k.m':['Terukur','Measured'],'k.p':['Proyeksi ML','ML projection'],'k.t':['Target 14%','14% target'],'u.h':['j','h'],'u.m':['mnt','min'],'u.hr':['jam','hr'],
 'c.mode':['Mode','Mode'],'c.auto':['Otomatis','Automatic'],'c.man':['Manual','Manual'],'c.ha':['Aktuator (perangkat penggerak) diatur otomatis mengikuti rekomendasi ML.','Actuators (the moving parts) follow the ML recommendation automatically.'],
@@ -52,7 +52,8 @@ bk:['Kembali ke login','Back to login'],'ld.lg':['Menyiapkan halaman login…','
 'd.mn':['Sensor kadar air belum mengirim data. Isi manual dari moisture meter.','The moisture sensor has not sent data yet. Enter it manually from the moisture meter.'],
 up:['Kembali ke atas','Back to top'],
 'a.net':['Dashboard tidak bisa mengambil data dari Firebase. Periksa koneksi internet. Angka yang tampil mungkin sudah lama.','The dashboard cannot fetch data from Firebase. Check your internet connection. The values shown may be outdated.'],
-'a.den':['Akun ini tidak punya izin membaca database. Periksa aturan Firebase atau masuk dengan akun lain.','This account is not allowed to read the database. Check the Firebase rules or sign in with another account.']}
+'a.den':['Akun ini tidak punya izin membaca database. Periksa aturan Firebase atau masuk dengan akun lain.','This account is not allowed to read the database. Check the Firebase rules or sign in with another account.'],
+clr:['Clear','Clear']}
 const C=createContext(null)
 export const useT=()=>useContext(C).t
 export const useLang=()=>useContext(C)
