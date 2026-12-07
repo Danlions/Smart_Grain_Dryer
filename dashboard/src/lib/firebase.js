@@ -19,14 +19,16 @@ async function ensure(){
   try{const j=await post(`https://securetoken.googleapis.com/v1/token?key=${KEY}`,{grant_type:'refresh_token',refresh_token:rt},true);keep(j.id_token,j.refresh_token,j.expires_in)}
   catch(e){if(e instanceof TypeError)throw e;signOut();throw new Error('AUTH')}   // TypeError = jaringan putus, bukan login yang salah
 }
-async function call(method,path,body,q=''){
+async function call(method,path,body,q='',retry=true){
   await ensure()
   const has=body!==undefined
   const r=await fetch(`${DB}/${path}.json?auth=${tok}${q}`,{method,headers:has?{'Content-Type':'application/json'}:undefined,body:has?JSON.stringify(body):undefined})
   if(r.status===401||r.status===403){
     const j=await r.json().catch(()=>null)
     if(/permission denied/i.test(String(j?.error)))throw new Error('DENIED')   // login benar tetapi aturan database menolak
-    tok=null;exp=0;throw new Error('AUTH')}
+    tok=null;exp=0
+    if(retry)return call(method,path,body,q,false)
+    throw new Error('AUTH')}
   if(!r.ok)throw new Error('HTTP '+r.status)
   return r.json()}
 export const get=(p,q)=>call('GET',p,undefined,q)

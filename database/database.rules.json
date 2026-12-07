@@ -4,6 +4,7 @@
     ".write": false,
     "sessions": {
       ".read": "auth != null",
+      ".write": "auth.uid === 'HOCpdC8VSFb0YnRWAuMPkuhfi192'",
       "$sid": {
         ".write": "auth.uid === 'HOCpdC8VSFb0YnRWAuMPkuhfi192'",
         "status":   { ".write": "auth.uid === 'HOCpdC8VSFb0YnRWAuMPkuhfi192' || auth.uid === 'vJabHnW25oMcYotVQGnBxP6dtL93' || auth.uid === 'ulBAxF9vwDaPpW0Lx0d9b1QR5PO2'" },

@@ -73,7 +73,7 @@ export function createLive({onAuth,onChange}){
         const ids=Object.keys(d.sessions||{})
         d.sessions={};d.active=null;for(const id of ids)delete d.readings[id]
         d.fin={};d.preds={};d.events={};rebuild()
-        await Promise.all([fb.del('active_session'),fb.del('sessions'),fb.del('events'),
+        await Promise.all([fb.del('active_session'),...ids.map(id=>fb.del('sessions/'+id)),fb.del('events'),
           fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,session_id:null,ts:now}),
           fb.del('predictions'),...ids.map(id=>fb.del('readings/'+id))])
         d.err=null;return}

@@ -28,6 +28,7 @@ export function Live({k,on}){return <span className={'ai '+k+(on?' on':'')} styl
 const C1={page:'#dbe3e8',fold:'#aebcc7',line:'#1fb35f',ear:'#0e6a39',band:'#15874c'}   // berkas depan
 const C2={page:'#c3cfd6',fold:'#a3b3bf',line:'#5fc98f',ear:'#1f8a55',band:'#2a9f66'}   // berkas di belakang (ikon "semua")
 const C3={page:'#dbe3e8',fold:'#aebcc7',line:'#e8a828',ear:'#8c5b00',band:'#c98a12'}   // berkas raw data (kuning/amber)
+const C4={page:'#dbe3e8',fold:'#aebcc7',line:'#38bdf8',ear:'#0369a1',band:'#0284c7'}   // berkas log timbang (biru muda)
 const FileArt=({c,txt,raw})=><>
   <path d="M18 5h20l13 13v30a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z" fill={c.page}/><path d="M38 5l13 13H41a3 3 0 0 1-3-3z" fill={c.fold}/>
   <path d="M22 19h12M22 26h20M22 32h20" stroke={c.line} strokeWidth="3" strokeLinecap="round" fill="none"/>
@@ -40,3 +41,5 @@ export const CsvAllIcon=()=><svg className="csv all" viewBox="-4 0 72 68" aria-h
   <g transform="translate(-9 3) rotate(-12 32 34)"><FileArt c={C2}/></g><g transform="translate(9 3) rotate(12 32 34)"><FileArt c={C2}/></g><FileArt c={C1} txt/></svg>
 // Ikon "RAW": berkas dengan pita kuning bertuliskan RAW.
 export const CsvRawIcon=()=><svg className="csv all" viewBox="0 0 64 64" aria-hidden="true"><FileArt c={C3} raw/></svg>
+// Ikon "CSV log timbang": berkas dengan pita biru muda bertuliskan CSV.
+export const CsvWeighIcon=()=><svg className="csv all" viewBox="0 0 64 64" aria-hidden="true"><FileArt c={C4} txt/></svg>

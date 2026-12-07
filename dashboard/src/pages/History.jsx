@@ -1,7 +1,7 @@
 import {motion} from 'motion/react'
 import Card from '../components/Card'
 import Title from '../components/Title'
-import {CsvIcon,CsvAllIcon,CsvRawIcon} from '../components/Icon'
+import {CsvIcon,CsvAllIcon,CsvRawIcon,CsvWeighIcon} from '../components/Icon'
 import Toggle from '../components/Toggle'
 import EventLog from '../sections/EventLog'
 import {download,downloadAll,downloadLiveRaw,downloadWeigh} from '../lib/csv'
@@ -18,7 +18,7 @@ export default function History({S}){
   const stt={run:['ss.run','ok'],done:['ss.done','ok'],stop:['ss.stop','warn']}
   const cols=[['r.id','',t('r.id')+' / '+t('r.ba')],['r.st','',t('r.st')],['r.du','n',t('r.du')],['ss.m0','n',t('ss.m0')],['ss.w0','n',t('ss.w0')],['ss.wt','n',t('ss.wt')],['r.tr','',t('r.tr')],['r.ex','ac',t('r.ex')]]
   return <div className="g"><Card cls="s12" label={t('r.t')}>
-      <div className="sh"><Title icon="table" tone="var(--gold)">{t('r.t')}</Title><div className="ac2"><span className="chip sm">{t(rows.length===1?'r.n1':'r.n',{n:rows.length})}</span><Toggle className="b gold sm" title={t('ex.raw.t')} aria-label={t('ex.raw')} onClick={()=>downloadLiveRaw(S.liveRaw,S.H)}><CsvRawIcon/></Toggle><Toggle className="b sky sm" title={t('ex.wg.t')} aria-label={t('ex.wg')} onClick={()=>downloadWeigh(S.ss)}><CsvIcon/><span>{t('ex.wg')}</span></Toggle><Toggle className="b go sm" title={t('ex.all.t')} aria-label={t('ex.all')} onClick={()=>downloadAll(S.ss)}><CsvAllIcon/></Toggle></div></div>
+      <div className="sh"><Title icon="table" tone="var(--gold)">{t('r.t')}</Title><div className="ac2"><span className="chip sm">{t(rows.length===1?'r.n1':'r.n',{n:rows.length})}</span><Toggle className="b gold sm" title={t('ex.raw.t')} aria-label={t('ex.raw')} onClick={()=>downloadLiveRaw(S.liveRaw,S.H)}><CsvRawIcon/></Toggle><Toggle className="b sky sm" title={t('ex.wg.t')} aria-label={t('ex.wg')} onClick={()=>downloadWeigh(S.ss)}><CsvWeighIcon/></Toggle><Toggle className="b go sm" title={t('ex.all.t')} aria-label={t('ex.all')} onClick={()=>downloadAll(S.ss)}><CsvAllIcon/></Toggle></div></div>
       <div className="tw"><table className="st"><thead><tr>{cols.map(([k,cl,l])=><th key={k} className={cl}>{l}</th>)}</tr></thead><tbody>
         {rows.map((s,i)=><motion.tr key={s.id} className={s.st==='run'?'now':''} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{duration:.3,delay:Math.min(i,8)*.05,ease:'easeOut'}}>
           <td className="id"><span className="sid">{s.id}</span><span className="mut">{t('ss.b',{b:s.batch})}</span></td>
