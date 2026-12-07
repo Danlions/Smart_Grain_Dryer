@@ -35,6 +35,7 @@ Satu sesi = satu proses pengeringan penuh, dari gabah dimasukkan sampai berat ta
 
 | `dry_source_g` | g | number | > 0 | *(opsional)* Gabah kering sebelum dibasahi. Bila ada, `initial_moisture_pct = 1 − dry_source_g × (1 − 0,12) / initial_weight_g` (M0 12% = EMC ruangan) |
 | `weighings/{stop_time}` | - | object | - | Timbang manual, ditulis dashboard. Lihat di bawah |
+| `next_weigh_at` | detik | epoch | - | Jam timbang berikutnya, ditulis dashboard tiap log timbang berubah. Kosong saat sedang menimbang atau sesi berakhir. Dibaca `notifikasi/kalender_timbang.gs` |
 | `notes/{id}` | - | object | - | Catatan kejadian dari penjaga: `ts` (epoch), `text`, `by` |
 
 Turunan: `berat_target_g = berat_awal x (1 - KA_awal) / (1 - 0,14)`. Sesi selesai saat berat gabah mencapai `berat_target_g`. Hanya sesi berstatus `done` yang dipakai untuk training.
