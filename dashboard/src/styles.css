@@ -252,8 +252,15 @@ input[type=time].in::-webkit-calendar-picker-indicator{filter:invert(1);opacity:
 .wg-lb{display:block;margin:16px 0 4px;font-size:14px;font-weight:600}
 .wg-notes{list-style:none;margin:10px 0 0;padding:0}
 .wg-notes li{padding:6px 0;border-top:1px solid var(--ln);font-size:14px}
-.wg-bag{margin-top:16px;border-top:1px solid var(--ln);padding-top:4px}
-.wg-bag label{display:block;margin:8px 0 4px;font-size:14px;font-weight:600}
+.wg-more{margin-top:12px;border-top:1px solid var(--ln);padding-top:4px}
+.wg-more summary{list-style:none;font-weight:600;font-size:15px;gap:10px}
+.wg-more summary::-webkit-details-marker{display:none}
+.wg-more summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.wg-more[open] summary::after{transform:rotate(-135deg)}
+.wg-more .mut{margin:6px 0}
+.wg-more .code{white-space:pre-wrap}
+.wg-kv small{display:block;font-size:12px;margin-top:2px}
+.wg-more label{display:block;margin:8px 0 4px;font-size:14px;font-weight:600}
 .wg-steps{margin:10px 0 0;padding-left:1.2em;font-size:14px}
 .wg-steps li{margin:4px 0}
 @media (max-width:560px){.wg-in{grid-template-columns:repeat(2,minmax(0,1fr))}.wg-in .wg-w{grid-column:1/-1;order:-1}}

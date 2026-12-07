@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import Card from '../components/Card'
-import Title from '../components/Title'
+import Title,{Badge} from '../components/Title'
 import Toggle from '../components/Toggle'
 import {f0,f1} from '../lib/format'
 import {useLang,useT} from '../lib/i18n'
@@ -32,7 +32,7 @@ function Next({c,now}){
     {nx.at&&c.st==='run'&&<a className="b gold sm wg-cal" href={calUrl({title:t('wg.ct',{id:c.id,b:c.batch}),at:nx.at,details:msg+' '+location.origin})} target="_blank" rel="noopener noreferrer">{t('wg.cal')}</a>}
     <dl className="wg-kv">
       <div><dt>{t('mo')}</dt><dd>{cur?.m!=null?f1(cur.m):f1(c.m0)}%</dd></div>
-      <div><dt>{t('wg.ws')}</dt><dd>{f0(ws)} g</dd></div>
+      <div><dt>{t('wg.ws')}</dt><dd>{f0(ws)} g</dd><small className="mut">{t('wg.wt',{w:f0(c.wt),n:MARGIN})}</small></div>
       <div><dt>{t('wg.rate')}</dt><dd>{cur?.laju!=null?f1(cur.laju)+' g/'+t('u.hr'):'—'}</dd></div>
       <div><dt>{t('wg.eff')}</dt><dd><Dur h={cur?cur.eff:0}/></dd></div>
     </dl>
@@ -57,11 +57,26 @@ function Row({r,i,act,live}){
 
 function Bag(){
   const t=useT(),[w,setW]=useState('1000'),[m,setM]=useState(24),b=bagOf(num(w)||0,m)
-  return <details className="wg-bag"><summary>{t('bg.t')}</summary>
+  return <details className="wg-more"><summary><Badge icon="drop" tone="var(--hum)"/>{t('bg.t')}</summary>
+    <p className="mut">{t('bg.d')}</p>
     <label htmlFor="bgw">{t('bg.w')}</label><input id="bgw" className="in" inputMode="decimal" value={w} onChange={e=>setW(e.target.value)}/>
     <div className="seg" role="group" aria-label={t('bg.m')} style={{marginTop:10}}>{[20,24,28].map(v=><Toggle key={v} on={m===v} onClick={()=>setM(v)}>{v}%</Toggle>)}</div>
     <dl className="wg-kv"><div><dt>{t('bg.dry')}</dt><dd>{f0(b.dry)} g</dd></div><div><dt>{t('bg.water')}</dt><dd>{f0(b.water)} ml</dd></div></dl>
     <ol className="wg-steps">{[1,2,3,4,5].map(i=><li key={i}>{t('bg.s'+i)}</li>)}</ol>
+  </details>
+}
+
+function Formula(){
+  const t=useT()
+  return <details className="wg-more"><summary><Badge icon="flask" tone="var(--s3)"/>{t('fm.t')}</summary>
+    <p className="mut">{t('fm.a')}</p>
+    <pre className="code">{t('fm.ac')}</pre>
+    <p className="mut">{t('fm.b')}</p>
+    <pre className="code">{t('fm.bc')}</pre>
+    <p className="mut">{t('fm.c')}</p>
+    <pre className="code">{t('fm.cc')}</pre>
+    <p className="mut">{t('fm.d')}</p>
+    <p className="mut">{t('fm.e')}</p>
   </details>
 }
 
@@ -83,6 +98,6 @@ export default function Weighing({S,act}){
       <label htmlFor="wgn" className="wg-lb">{t('wg.note')}</label>
       <div className="wg-tw"><input id="wgn" className="in" value={note} placeholder={t('wg.np')} onChange={e=>setNote(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addNote()}/><button type="button" className="b" onClick={addNote}>{t('wg.na')}</button></div>
       {notes.length>0&&<ul className="wg-notes">{notes.map(n=><li key={n.k}><span className="mut">{hm(n.ts)} · {n.by}</span> {n.text}</li>)}</ul>}
-      <Bag/>
+      <Bag/><Formula/>
     </Card></>
 }
