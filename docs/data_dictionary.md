@@ -33,7 +33,24 @@ Satu sesi = satu proses pengeringan penuh, dari gabah dimasukkan sampai berat ta
 | `start_time` | detik | number | epoch | Waktu sesi dimulai |
 | `end_time` | detik | number | epoch | Waktu sesi berakhir (selesai atau dihentikan). Diisi ESP32/skrip ML saat berat target tercapai, atau dashboard saat dihentikan manual |
 
+| `dry_source_g` | g | number | > 0 | *(opsional)* Gabah kering sebelum dibasahi. Bila ada, `initial_moisture_pct = 1 − dry_source_g × (1 − 0,12) / initial_weight_g` (M0 12% = EMC ruangan) |
+| `weighings/{stop_time}` | - | object | - | Timbang manual, ditulis dashboard. Lihat di bawah |
+| `notes/{id}` | - | object | - | Catatan kejadian dari penjaga: `ts` (epoch), `text`, `by` |
+
 Turunan: `berat_target_g = berat_awal x (1 - KA_awal) / (1 - 0,14)`. Sesi selesai saat berat gabah mencapai `berat_target_g`. Hanya sesi berstatus `done` yang dipakai untuk training.
+
+### sessions/{session_id}/weighings/{stop_time}
+
+Load cell tidak membaca berat selama drum berputar, jadi berat diambil dengan menghentikan drum dan menimbang semua gabah.
+
+| Kolom | Satuan | Tipe | Arti |
+|---|---|---|---|
+| `stop_time` | detik | epoch | Drum dihentikan untuk ditimbang |
+| `weight_g` | g | number | Berat semua gabah |
+| `resume_time` | detik | epoch | Gabah masuk lagi dan alat menyala. Selang `stop_time` sampai `resume_time` bukan waktu pengeringan |
+| `by` | - | string | Nama penjaga |
+
+Dashboard menandai sesi `done` saat penjaga menekan Selesaikan sesi dan berat timbang terakhir ≤ `target_weight_g − 3`. Ekspor: Riwayat → Unduh log timbang (`log-timbang.csv`).
 
 ## readings
 

@@ -1,3 +1,4 @@
+import {weighOn} from './weigh'
 // Simulasi pengering + sesi. Murni logika; nanti diganti data ESP32/Firebase.
 export const Me=8,TG=14,LIM=60
 export const pad=n=>String(n).padStart(2,'0')
@@ -37,11 +38,11 @@ export function step(S){
   S.M=Me+(S.M-Me)*Math.exp(-kr(S));S.t++
   const fin=weight(S)<=S.cur.wt   // sesi selesai saat berat mencapai berat target
   if(fin){S.M=TG;S.done=true;log(S,'l.tg')}
-  if(S.t%3===0||fin){const s=sensors(S);S.H.push({t:S.t,T:s.T,h:(s.R[0]+s.R[1]+s.R[2])/3,w:weight(S),m:S.M})}
+  if(S.t%3===0||fin){const s=sensors(S);S.H.push({t:S.t,T:s.T,R:s.R,h:(s.R[0]+s.R[1]+s.R[2])/3,w:weight(S),m:S.M})}
   if(fin)end(S,'done')
 }
-function begin(S,{batch,m0,w0}){
-  const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wt:targetW(w0,m0),st:'run',start:new Date(),end:null,tEnd:null,trainable:null,H:[]}
+function begin(S,{batch,m0,w0,wk}){
+  const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wd:w0*(1-m0/100),wt:targetW(w0,m0),st:'run',start:new Date(),t0:Date.now()/1000,end:null,tEnd:null,trainable:null,H:[],weighings:{},notes:{},wk:wk??null}
   S.ss.push(c)
   Object.assign(S,{cur:c,H:c.H,t:0,M:m0,m0,w0,wd:w0*(1-m0/100),T:30,mode:'auto',h:true,f:true,d:true,ov:false,done:false,stopped:false,active:true})
   log(S,'l.sess',{id:c.id,b:batch,m:m0})
@@ -61,7 +62,8 @@ export function act(S,type,arg){
   if(type==='sensor2'){S.bad2=!S.bad2;log(S,S.bad2?'l.sb2':'l.sg2')}
   if(type==='over'&&S.active){S.T=68;log(S,'l.ot')}
   if(type==='start'&&!S.active)begin(S,arg)
-  if(type==='stop'&&S.active){S.stopped=true;end(S,'stop');log(S,'l.stop',{id:S.cur.id})}
+  if(type==='stop'&&S.active){const ok=arg?.done;S.stopped=!ok;S.done=!!ok;end(S,ok?'done':'stop');log(S,ok?'l.tg':'l.stop',{id:S.cur.id})}
+  if(type==='weigh'&&S.cur)weighOn(S.cur,arg)
   if(type==='clear_live'&&!S.active)Object.assign(S,{H:[],t:0})
   if(type==='clear'&&!S.active)Object.assign(S,{ss:[],log:[],n:0,cur:null,H:[],M:0,m0:0,w0:0,wd:0,t:0,done:false,stopped:false})
   if(type==='reset')Object.assign(S,create())

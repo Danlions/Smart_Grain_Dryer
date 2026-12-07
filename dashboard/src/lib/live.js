@@ -25,6 +25,7 @@ function sessionOf(id,s,raw,now){
   const t0=num(s.start_time)??first??now,st=ST[s.status]||'stop',endTs=num(s.end_time)
   const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:num(s.target_weight_g)??(w0&&m0?targetW(w0,m0):0),st,t0,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto'}
   c.H=pointsOf(raw,c)
+  c.weighings=s.weighings||{};c.notes=s.notes||{};c.wk=num(s.dry_source_g)
   c.tEnd=st==='run'?null:endTs?Math.max(0,(endTs-t0)/60):c.H.length?c.H[c.H.length-1].t:0
   c.trainable=st==='done'?true:st==='stop'?false:null   // hanya sesi selesai yang dipakai untuk training
   return c}

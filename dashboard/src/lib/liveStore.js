@@ -3,6 +3,7 @@
 import * as fb from './firebase'
 import {build,pickCur,sessionIds} from './live'
 import {pad,targetW} from './sim'
+import {weighOn} from './weigh'
 export const DEV='esp32_1'
 const HEAD={h:'heater',f:'fan',d:'motor'}
 export function createLive({onAuth,onChange}){
@@ -53,12 +54,15 @@ export function createLive({onAuth,onChange}){
         await Promise.all([fb.patch('commands/'+DEV,{[HEAD[arg]]:on,ts:now}),ev(c.id,on?'actuator_on':'actuator_off',now,{actuator:HEAD[arg]})])}
       if(type==='start'&&!run){
         const nid='S'+pad(1+Math.max(0,...sessionIds(d.sessions).map(i=>parseInt(i.slice(1),10)||0)))
-        await fb.put('sessions/'+nid,{batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:Math.round(targetW(arg.w0,arg.m0)*10)/10,mode:'automatic',start_time:now})
+        await fb.put('sessions/'+nid,{batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:Math.round(targetW(arg.w0,arg.m0)*10)/10,mode:'automatic',start_time:now,...(arg.wk>0?{dry_source_g:arg.wk}:{})})
         await fb.put('active_session',nid)
         await Promise.all([fb.patch('commands/'+DEV,{mode:'automatic',session_id:nid,ts:now}),ev(nid,'session_start',now)])}
-      if(type==='stop'&&run){
-        await fb.patch('sessions/'+c.id,{status:'stop',end_time:now});await fb.del('active_session')
-        await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,'session_stop',now)])}
+      if(type==='stop'&&run){const ok=Boolean(arg?.done)   // berat timbang sudah di batas berhenti: sesi selesai, dipakai training
+        await fb.patch('sessions/'+c.id,{status:ok?'done':'stop',end_time:now});await fb.del('active_session')
+        await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,ok?'done':'session_stop',now)])}
+      if(type==='weigh'&&d.sessions?.[c.id]){
+        const w=weighOn(d.sessions[c.id],arg);rebuild()
+        if(w){const p='sessions/'+c.id+'/'+w.p;await(w.m==='del'?fb.del(p):fb[w.m](p,w.v))}}
       if(type==='clear_live'){
         delete d.readings.LIVE;delete d.readings.monitor;delete d.readings._raw;d.monReadings={};rebuild()
         await Promise.all([fb.del('readings/LIVE'),fb.del('readings/monitor').catch(()=>{})])
