@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import Card from '../components/Card'
-import Title,{Badge} from '../components/Title'
+import Title from '../components/Title'
 import Toggle from '../components/Toggle'
 import {f0,f1} from '../lib/format'
 import {useLang,useT} from '../lib/i18n'
@@ -55,20 +55,20 @@ function Row({r,i,act,live}){
   </li>
 }
 
-function Bag(){
+export function Bag(){
   const t=useT(),[w,setW]=useState('1000'),[m,setM]=useState(24),b=bagOf(num(w)||0,m)
-  return <details className="wg-more"><summary><Badge icon="drop" tone="var(--hum)"/>{t('bg.t')}</summary>
+  return <Card cls="s6" label={t('bg.t')}><Title icon="drop" tone="var(--hum)">{t('bg.t')}</Title><div className="wg-pane">
     <p className="mut">{t('bg.d')}</p>
     <label htmlFor="bgw">{t('bg.w')}</label><input id="bgw" className="in" inputMode="decimal" value={w} onChange={e=>setW(e.target.value)}/>
     <div className="seg" role="group" aria-label={t('bg.m')} style={{marginTop:10}}>{[20,24,28].map(v=><Toggle key={v} on={m===v} onClick={()=>setM(v)}>{v}%</Toggle>)}</div>
     <dl className="wg-kv"><div><dt>{t('bg.dry')}</dt><dd>{f0(b.dry)} g</dd></div><div><dt>{t('bg.water')}</dt><dd>{f0(b.water)} ml</dd></div></dl>
     <ol className="wg-steps">{[1,2,3,4,5].map(i=><li key={i}>{t('bg.s'+i)}</li>)}</ol>
-  </details>
+  </div></Card>
 }
 
-function Formula(){
+export function Formula(){
   const t=useT()
-  return <details className="wg-more"><summary><Badge icon="flask" tone="var(--s3)"/>{t('fm.t')}</summary>
+  return <Card cls="s6" label={t('fm.t')}><Title icon="flask" tone="var(--s3)">{t('fm.t')}</Title><div className="wg-pane">
     <p className="mut">{t('fm.a')}</p>
     <pre className="code">{t('fm.ac')}</pre>
     <p className="mut">{t('fm.b')}</p>
@@ -77,13 +77,15 @@ function Formula(){
     <pre className="code">{t('fm.cc')}</pre>
     <p className="mut">{t('fm.d')}</p>
     <p className="mut">{t('fm.e')}</p>
-  </details>
+  </div></Card>
 }
 
 export default function Weighing({S,act}){
   const t=useT(),now=useNow(),c=S.cur,[by,setBy]=useState(()=>{try{return localStorage.getItem('wg-by')||''}catch{return''}}),[note,setNote]=useState('')
-  if(!c||c.st==='none')return null
-  const live=c.st==='run',{rows}=calc(c),notes=notesOf(c)
+  // Hanya sesi yang berjalan ditampilkan; sesi yang sudah selesai atau dihentikan dibaca di Riwayat.
+  if(!c||c.st!=='run')return <Card cls="s12" label={t('wg.t')}><Title icon="weight" tone="var(--gold)">{t('wg.t')}</Title>
+    <p className="mut">{c&&c.st!=='none'?t('wg.ed',{id:c.id}):t('wg.e')}</p></Card>
+  const live=true,{rows}=calc(c),notes=notesOf(c),open=rows.findIndex(r=>r.w==null||r.go==null)
   const who=()=>by.trim()||'-'
   const keyOf=ts=>ts+'_'+Math.random().toString(36).slice(2,5)
   const add=()=>{const ts=nowS();act('weigh',{op:'add',k:String(ts),ts,by:who()})}
@@ -94,10 +96,9 @@ export default function Weighing({S,act}){
         <input className="in wg-by" placeholder={t('wg.who')} aria-label={t('wg.who')} value={by} onChange={e=>{setBy(e.target.value);try{localStorage.setItem('wg-by',e.target.value)}catch{}}}/></div>
       <p className="mut">{t('wg.d')}</p>
       {rows.length?<ol className="wg-list">{rows.map((r,i)=><Row key={r.k} r={r} i={i} act={act} live={live}/>)}</ol>:<p className="mut" style={{marginTop:12}}>{t('wg.none')}</p>}
-      {live&&<div className="sc" style={{marginTop:14}}><Toggle className="b go" onClick={add}>{t('wg.add')}</Toggle></div>}
+      {open>=0?<p className="mut wg-hint">{t('wg.open',{n:open+1})}</p>:<div className="sc" style={{marginTop:14}}><Toggle className="b go" onClick={add}>{t('wg.add')}</Toggle></div>}
       <label htmlFor="wgn" className="wg-lb">{t('wg.note')}</label>
       <div className="wg-tw"><input id="wgn" className="in" value={note} placeholder={t('wg.np')} onChange={e=>setNote(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addNote()}/><button type="button" className="b" onClick={addNote}>{t('wg.na')}</button></div>
       {notes.length>0&&<ul className="wg-notes">{notes.map(n=><li key={n.k}><span className="mut">{hm(n.ts)} · {n.by}</span> {n.text}</li>)}</ul>}
-      <Bag/><Formula/>
     </Card></>
 }

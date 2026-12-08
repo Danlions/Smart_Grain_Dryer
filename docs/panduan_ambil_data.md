@@ -18,7 +18,7 @@ Satu orang boleh merangkap. Yang penting setiap pergantian jaga, nama di kolom *
 
 Gabah dibasahkan dari gabah kering (kadar air dianggap 12%) supaya kadar air awal tiap batch diketahui.
 
-1. Di dashboard, buka bagian **Siapkan kantong berikutnya** di bawah Log timbang.
+1. Di dashboard, buka menu **Timbang** lalu kartu **Siapkan kantong berikutnya**.
 2. Isi berat kantong jadi (g) dan pilih target kadar air 20, 24, atau 28%.
 3. Timbang **gabah kering** dan **air** sesuai angka yang keluar. Catat berat gabah kering di label kantong, karena angka ini dipakai saat mulai sesi.
 4. Masukkan gabah ke wadah tertutup yang muat 2× volumenya.
@@ -56,6 +56,8 @@ Jadwal timbang diatur dashboard dan dikirim ke kalender:
 - Saat sisa waktu tinggal 1–2 jam, timbang di jam perkiraan.
 - Saat sudah dekat target, timbang tiap 30 menit atau kurang.
 
+Semua langkah di bawah dilakukan di menu **Timbang** (sebelah Riwayat).
+
 Setiap kali timbang:
 
 1. Klik **Timbang sekarang** di Log timbang tepat saat drum dihentikan. Jam berhenti terisi otomatis.
@@ -63,7 +65,7 @@ Setiap kali timbang:
 3. Ketik berat di kolom **Berat (g)**, lalu klik di luar kolom supaya tersimpan.
 4. Masukkan gabah kembali ke drum dan nyalakan alat.
 5. Tekan **Kini** di kolom **Jam lanjut**. Waktu jeda tidak dihitung sebagai waktu pengeringan, jadi jam lanjut wajib diisi.
-6. Lihat kartu **Timbang berikutnya** untuk jam timbang selanjutnya. Kalender ikut terbarui dalam ±5 menit.
+6. Tombol **Timbang sekarang** baru muncul lagi setelah berat dan jam lanjut terisi. Lihat kartu **Timbang berikutnya** untuk jam timbang selanjutnya. Kalender ikut terbarui dalam ±5 menit.
 
 Jaga jeda timbang sesingkat mungkin (target < 5 menit) supaya gabah tidak dingin.
 

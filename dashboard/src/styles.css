@@ -192,12 +192,13 @@ html.lsw .bn,html.lsw .bn *,html.lsw .code,html.lsw .code *{-webkit-text-fill-co
 @media (max-width:760px){.st tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.st td{min-width:0;white-space:normal}}
 @media (max-width:480px){
 .hd{gap:8px}.fp{gap:6px;padding-left:6px}.nav.tabs{flex:0 1 auto;min-width:0}
-.nav.tabs a{padding:0 10px;font-size:14px;min-height:40px}
-.hd>.nav .lb.fl{min-width:42px;padding:0 10px}
+/* Tiga tab (Dasbor, Riwayat, Timbang) + dua bendera harus muat di 360px tanpa terpotong */
+.nav.tabs a{padding:0 6px;font-size:13px;min-height:40px}
+.hd>.nav .lb.fl{min-width:36px;padding:0 6px}
 .st tr{grid-template-columns:minmax(0,1fr)}
 .st td{justify-content:flex-start}.st td::before{margin-right:auto}.st td.id{justify-content:space-between}
 }
-@media (max-width:360px){.hd{gap:6px}.nav.tabs a{padding:0 8px;font-size:13px}.hd>.nav .lb.fl{min-width:38px;padding:0 8px}}
+@media (max-width:360px){.hd{gap:6px}.nav.tabs a{padding:0 5px;font-size:12.5px}.hd>.nav .lb.fl{min-width:30px;padding:0 4px}}
 
 /* Login: judul + bahasa satu baris. stretch = tinggi pil sama. Di HP diperkecil bertahap agar tetap muat satu baris (sampai 320px). */
 .lgh{display:flex;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:12px;margin:28px 0 14px}
@@ -252,15 +253,11 @@ input[type=time].in::-webkit-calendar-picker-indicator{filter:invert(1);opacity:
 .wg-lb{display:block;margin:16px 0 4px;font-size:14px;font-weight:600}
 .wg-notes{list-style:none;margin:10px 0 0;padding:0}
 .wg-notes li{padding:6px 0;border-top:1px solid var(--ln);font-size:14px}
-.wg-more{margin-top:12px;border-top:1px solid var(--ln);padding-top:4px}
-.wg-more summary{list-style:none;font-weight:600;font-size:15px;gap:10px}
-.wg-more summary::-webkit-details-marker{display:none}
-.wg-more summary::after{content:'';margin-left:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
-.wg-more[open] summary::after{transform:rotate(-135deg)}
-.wg-more .mut{margin:6px 0}
-.wg-more .code{white-space:pre-wrap}
+.wg-hint{margin-top:14px;color:var(--gold2)}
+.wg-pane .mut{margin:6px 0}
+.wg-pane .code{white-space:pre-wrap}
 .wg-kv small{display:block;font-size:12px;margin-top:2px}
-.wg-more label{display:block;margin:8px 0 4px;font-size:14px;font-weight:600}
+.wg-pane label{display:block;margin:8px 0 4px;font-size:14px;font-weight:600}
 .wg-steps{margin:10px 0 0;padding-left:1.2em;font-size:14px}
 .wg-steps li{margin:4px 0}
 @media (max-width:560px){.wg-in{grid-template-columns:repeat(2,minmax(0,1fr))}.wg-in .wg-w{grid-column:1/-1;order:-1}}
