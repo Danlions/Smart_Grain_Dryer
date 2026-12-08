@@ -17,7 +17,7 @@ export default function SessionBar({S,act}){
     <div className="sb"><div><Title icon="layers" tone="var(--grn)" style={{margin:0}}>{t('ss.t',{id:noSession?'—':c.id})} <span className={'chip '+st[1]}>{t(st[0])}</span></Title><p className="mut">{noSession?t('ss.nb'):t('ss.b',{b:c.batch})}</p></div>
       {!noSession&&<div className="stats"><div><span className="mut">{t('ss.m0')}</span><b>{f1(c.m0)}%</b></div><div><span className="mut">{t('ss.w0')}</span><b>{f0(c.w0)} g</b></div><div><span className="mut">{t('ss.wt')}</span><b>{f0(c.wt)} g</b></div></div>}
       <div className="sc" style={{alignItems:'center'}}>
-        {!noSession&&S.active&&<Toggle className={'b '+(fin?'go':'stop')} onClick={()=>setStopDlg(true)}>{t(fin?'ss.fin':'ss.end')}</Toggle>}
+        {!noSession&&S.active&&<Toggle className={'b '+(fin?'go':'gold')} onClick={()=>setStopDlg(true)}>{t(fin?'ss.fin':'ss.end')}</Toggle>}
         {!S.active&&(hasLive||hasSess)&&<Toggle className="b" title={t('ss.clrh')} onClick={()=>setClrDlg(true)}>{t('ss.clr')}</Toggle>}
         <Toggle className="b go" disabled={S.active} title={S.active?t('ss.hint'):undefined} onClick={()=>setDlg(true)}>{t('ss.new')}</Toggle></div></div>
     {!noSession&&S.active&&<p className="mut" style={{marginTop:8}}>{t('ss.hint')}</p>}</Card>
