@@ -87,7 +87,7 @@ Kalau ada yang salah:
 1. Buka **Riwayat** (`#/riwayat`) dan cek sesinya muncul dengan status Selesai.
 2. Unduh dua file, lalu simpan di folder Drive tim:
    - data sensor: tombol **Unduh CSV** di baris sesi itu (`S0x.csv`);
-   - log timbang: tombol **Unduh log timbang** di atas tabel (`log-timbang.csv`, berisi semua sesi).
+   - log timbang: ikon CSV biru muda di atas tabel (tulisan "Unduh log timbang" muncul saat kursor diarahkan) (`log-timbang.csv`, berisi semua sesi).
 3. Laporkan di grup: nomor sesi, batch, kadar air awal, lama pengeringan, dan catatan gangguan.
 
 ## Checklist singkat
