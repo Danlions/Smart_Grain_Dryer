@@ -5,6 +5,7 @@ import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {useT} from '../lib/i18n'
 import {sensors} from '../lib/sim'
+import dryerUrl from '../assets/dryer.glb?url'
 
 const DEF_CAM=new THREE.Vector3(-1.65,1.05,1.95),DEF_TGT=new THREE.Vector3(-0.02,0.02,0)
 const HOTSPOTS=[
@@ -191,7 +192,7 @@ export default function Dryer3D({S,resetSig,showInfo}){
       return g
     }
 
-    new GLTFLoader().load('/dryer.glb',gltf=>{
+    new GLTFLoader().load(dryerUrl,gltf=>{
       if(dead)return
       const root=gltf.scene
       modelRoot=root

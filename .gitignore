@@ -8,6 +8,8 @@ __pycache__/
 .env
 *.env
 !.env.example
+secrets.h
+!secrets.h.example
 serviceAccount*.json
 firebase-config.*
 google-services.json
