@@ -11,8 +11,8 @@ export default function ClearDialog({open,onClose,onClearLive,onClearAll,hasLive
     <p>{t('cd.m')}</p>
     <div className="sc" style={{marginTop:16}}>
       <button type="button" className="b" onClick={onClose}>{t('ss.no')}</button>
-      <button type="button" className="b gold" disabled={!hasLive} onClick={()=>{onClearLive();onClose()}}><Icon n="trash" width="16" height="16" style={{marginRight:6}}/>{t('cd.lv')}</button>
-      <button type="button" className="b stop" disabled={!hasSess} onClick={()=>{onClearAll();onClose()}}><Icon n="trash" width="16" height="16" style={{marginRight:6}}/>{t('cd.al')}</button>
+      <button type="button" className="b gold" disabled={!hasLive} onClick={()=>{onClearLive();onClose()}}><Icon n="trash" className="ic"/>{t('cd.lv')}</button>
+      <button type="button" className="b stop" disabled={!hasSess} onClick={()=>{onClearAll();onClose()}}><Icon n="trash" className="ic"/>{t('cd.al')}</button>
     </div>
   </dialog>
 }

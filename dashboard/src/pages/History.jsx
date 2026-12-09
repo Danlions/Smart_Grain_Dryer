@@ -17,7 +17,7 @@ function DelDialog({s,onClose,onConfirm}){
     <p>{s?t('del.m',{id:s.id}):''}</p>
     <div className="sc" style={{marginTop:16}}>
       <button type="button" className="b" onClick={onClose}>{t('ss.no')}</button>
-      <button type="button" className="b stop" onClick={()=>{if(s)onConfirm(s.id);onClose()}}><Icon n="trash" width="16" height="16" style={{marginRight:6}}/>{t('del.y')}</button>
+      <button type="button" className="b stop" onClick={()=>{if(s)onConfirm(s.id);onClose()}}><Icon n="trash" className="ic"/>{t('del.y')}</button>
     </div>
   </dialog>
 }
@@ -42,7 +42,7 @@ export default function History({S,act}){
           <td className="n" data-label={t('ss.w0')}><span className="v">{f0(s.w0)}</span><span className="u">g</span></td>
           <td className="n" data-label={t('ss.wt')}><span className="v">{f0(s.wt)}</span><span className="u">g</span></td>
           <td data-label={t('r.tr')}>{s.trainable===null?<span className="mut" style={{display:'inline'}}>—</span>:<span className={'chip sm '+(s.trainable?'ok':'')}>{t(s.trainable?'tr.y':'tr.n')}</span>}</td>
-          <td className="ac"><div className="ac2" style={{justifyContent:'flex-end'}}><Toggle className="b stop sm" disabled={s.st==='run'} title={t('del.s')} aria-label={t('del.s')+' '+s.id} onClick={()=>setDelS(s)}><Icon n="trash" width="18" height="18"/></Toggle><Toggle className="b go sm" title={t('ex')} aria-label={t('ex')+' '+s.id} onClick={()=>download(s)}><CsvIcon/><span className="bl">{t('ex')}</span></Toggle></div></td></motion.tr>)}</tbody></table></div></Card>
+          <td className="ac"><div className="ac2"><Toggle className="b stop sm" disabled={s.st==='run'} title={t('del.s')} aria-label={t('del.s')+' '+s.id} onClick={()=>setDelS(s)}><Icon n="trash" className="csv del"/></Toggle><Toggle className="b go sm" title={t('ex')} aria-label={t('ex')+' '+s.id} onClick={()=>download(s)}><CsvIcon/><span className="bl">{t('ex')}</span></Toggle></div></td></motion.tr>)}</tbody></table></div></Card>
     <DelDialog s={delS} onClose={()=>setDelS(null)} onConfirm={id=>act&&act('del_session',id)}/>
     <EventLog S={S} limit={30} cls="s6" scroll/>
     <Card cls="s6" label={t('r.db')}><Title icon="db" tone="var(--hum)">{t('r.db')}</Title><pre className="code">{JSON.stringify(db,null,2)}</pre><p className="mut">{t('r.dn')}</p></Card></div>
