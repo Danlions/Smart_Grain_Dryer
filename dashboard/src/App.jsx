@@ -1,4 +1,4 @@
-import {useEffect,useState} from 'react'
+import {Suspense,lazy,useEffect,useState} from 'react'
 import {AnimatePresence,MotionConfig,motion,useReducedMotion} from 'motion/react'
 import AlertBar from './components/AlertBar'
 import Background from './components/Background'
@@ -17,6 +17,7 @@ import {LangProvider} from './lib/i18n'
 import Dashboard from './pages/Dashboard'
 import History from './pages/History'
 import Weigh from './pages/Weigh'
+const Machine3D=lazy(()=>import('./pages/Machine3D'))
 function Shell({S,act}){
   const route=useHashRoute(),reduce=useReducedMotion()
   // route = halaman yang diminta; shown = halaman yang tampil. Selisihnya adalah jeda pemuatan:
@@ -30,7 +31,7 @@ function Shell({S,act}){
         Hanya opacity, jadi tinggi tata letak tetap dan tidak ada lompatan. */}
     <motion.div initial={{opacity:0}} animate={{opacity:loading?0:1}} transition={{duration:loading?.2:.5,ease:'easeOut'}} style={{pointerEvents:loading?'none':'auto'}}><StatusRow S={S}/><AlertBar S={S}/></motion.div>
     <div style={{minHeight:'70vh'}}><AnimatePresence mode="wait" initial={false} onExitComplete={()=>scrollTo({top:0,behavior:'instant'})}>{!loading&&<PageTransition key={shown}>
-      {shown==='riwayat'?<History S={S} act={act}/>:shown==='training'?<Weigh S={S} act={act}/>:<Dashboard S={S} act={act}/>}</PageTransition>}</AnimatePresence></div>
+      {shown==='riwayat'?<History S={S} act={act}/>:shown==='training'?<Weigh S={S} act={act}/>:shown==='mesin'?<Suspense fallback={null}><Machine3D S={S} act={act}/></Suspense>:<Dashboard S={S} act={act}/>}</PageTransition>}</AnimatePresence></div>
     <AnimatePresence>{loading&&<PageLoader key="ld" page={route} ms={ms}/>}</AnimatePresence>
   </div></>
 }

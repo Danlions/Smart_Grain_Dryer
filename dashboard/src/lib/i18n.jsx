@@ -5,7 +5,7 @@ const D={
 sim:['Simulasi, bukan data pengukuran','Simulation, not measured data'],
 st:['Status: {s}','Status: {s}'],'st.dry':['Mengeringkan','Drying'],'st.done':['Selesai','Finished'],'st.over':['Overheating','Overheating'],'st.hoff':['Heater mati','Heater off'],'st.stop':['Dihentikan','Stopped'],
 on:['ESP32 online','ESP32 online'],off:['ESP32 offline','ESP32 offline'],
-'nav.d':['Dasbor','Dashboard'],'nav.h':['Riwayat','History'],'nav.w':['Training','Training'],'ld':['Memuat {p}…','Loading {p}…'],'nav.l':['Halaman','Pages'],lang:['Bahasa','Language'],'lang.id':['Bahasa Indonesia','Bahasa Indonesia'],'lang.en':['English','English'],
+'nav.d':['Dasbor','Dashboard'],'nav.m':['Mesin 3D','3D Machine'],'nav.h':['Riwayat','History'],'nav.w':['Training','Training'],'ld':['Memuat {p}…','Loading {p}…'],'nav.l':['Halaman','Pages'],lang:['Bahasa','Language'],'lang.id':['Bahasa Indonesia','Bahasa Indonesia'],'lang.en':['English','English'],
 'a.none':['Tidak ada peringatan.','No alerts.'],'a.off':['Koneksi ESP32 terputus. Prediksi dan rekomendasi tidak valid sampai data masuk lagi.','ESP32 connection lost. Prediction and recommendation are invalid until data arrives again.'],
 'a.over':['Overheating: suhu mencapai {T} °C. ESP32 mematikan heater secara lokal.','Overheating: temperature reached {T} °C. The ESP32 cut the heater locally.'],
 'a.bad':['Sensor SHT31 #3 tidak valid. Periksa kabelnya. Rata-rata memakai sensor #1 dan #2.','SHT31 sensor #3 is invalid. Check its cable. Averages use sensors #1 and #2.'],
@@ -95,6 +95,7 @@ clr:['Clear','Clear'],
 'bg.s4':['Tutup rapat, masuk kulkas minimal 24 jam. Kocok minimal 2× sehari.','Seal it and refrigerate for at least 24 hours. Shake at least twice a day.'],
 'bg.s5':['Sebelum dipakai: keluarkan 2–3 jam tetap tertutup, cek soil raw di 3 titik, lalu timbang.','Before use: take it out for 2–3 hours sealed, check soil raw at 3 spots, then weigh.'],
 'ex.wg':['Unduh log timbang','Download weighing log'],'ex.wg.t':['Semua timbang manual tiap sesi, waktu dalam epoch detik seperti readings','All manual weighings per session, times in epoch seconds like readings'],
+'m3.t':['Model 3D Mesin','3D Machine Model'],'m3.rst':['Reset sudut','Reset view'],'m3.hint':['Geser untuk memutar, gulir untuk zoom. Heater & blower keong berada di sisi kanan (seberang motor drum).','Drag to rotate, scroll to zoom. The heater & snail blower are on the right side (opposite the drum motor).'],'m3.ld':['Memuat model 3D…','Loading 3D model…'],'m3.err':['Gagal memuat model 3D.','Failed to load 3D model.'],
 'del.s':['Hapus sesi','Delete session'],'del.t':['Hapus sesi {id}?','Delete session {id}?'],'del.m':['Data sesi {id} beserta pembacaan dan lognya akan dihapus dari dashboard dan Firebase. Tindakan ini tidak bisa dibatalkan.','Session {id} along with its readings and logs will be deleted from the dashboard and Firebase. This cannot be undone.'],'del.y':['Ya, hapus','Yes, delete']}
 const C=createContext(null)
 export const useT=()=>useContext(C).t
