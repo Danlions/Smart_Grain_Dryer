@@ -5,7 +5,7 @@ import {Live} from '../components/Icon'
 import {useT} from '../lib/i18n'
 import {isStale,recOf} from '../lib/sim'
 export default function Controls({S,act}){
-  const t=useT(),ok=!isStale(S),auto=S.mode==='auto',lock=auto||!S.active
+  const t=useT(),ok=!isStale(S),auto=S.mode==='auto',lock=auto
   return <Card cls="s4" label={t('c.mode')} delay={.08}>
     <Title icon="sliders" tone="var(--grn)">{t('c.mode')}</Title>
     <div className="seg"><Toggle on={auto} disabled={auto} onClick={()=>act('mode','auto')}>{t('c.auto')}</Toggle><Toggle on={!auto} disabled={!auto} onClick={()=>act('mode','manual')}>{t('c.man')}</Toggle></div>

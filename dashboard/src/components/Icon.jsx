@@ -16,7 +16,8 @@ const P={
   db:<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>,
   flame:<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.3 2-4.4.3 1.4 1 2 1.8 2.4C10.5 8.4 11 5.8 12 3z"/>,
   fan:<><circle cx="12" cy="12" r="1.3"/>{[0,120,240].map(a=><path key={a} transform={`rotate(${a} 12 12)`} d="M12 10.7c-1.2-3.6-.8-7.4 2-8.2 2.4-.7 3 3.4-2 8.2z"/>)}</>,
-  drum:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M18.9 16l-4.7-2.8M5.1 16l4.7-2.8"/></>
+  drum:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M18.9 16l-4.7-2.8M5.1 16l4.7-2.8"/></>,
+  trash:<><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></>
 }
 export default function Icon({n,...p}){
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>{P[n]}</svg>

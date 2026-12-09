@@ -64,6 +64,7 @@ export function act(S,type,arg){
   if(type==='start'&&!S.active)begin(S,arg)
   if(type==='stop'&&S.active){const ok=arg?.done;S.stopped=!ok;S.done=!!ok;end(S,ok?'done':'stop');log(S,ok?'l.tg':'l.stop',{id:S.cur.id})}
   if(type==='weigh'&&S.cur)weighOn(S.cur,arg)
+  if(type==='del_session'&&arg){S.ss=S.ss.filter(s=>s.id!==arg);if(S.cur?.id===arg){const n=S.ss[S.ss.length-1]||null;Object.assign(S,{cur:n,H:n?n.H:[],done:n?.st==='done',stopped:n?.st==='stop'})}}
   if(type==='clear_live'&&!S.active)Object.assign(S,{H:[],t:0})
   if(type==='clear'&&!S.active)Object.assign(S,{ss:[],log:[],n:0,cur:null,H:[],M:0,m0:0,w0:0,wd:0,t:0,done:false,stopped:false})
   if(type==='reset')Object.assign(S,create())

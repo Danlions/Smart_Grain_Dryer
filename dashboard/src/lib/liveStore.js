@@ -48,10 +48,19 @@ export function createLive({onAuth,onChange}){
   async function act(type,arg){
     const c=S.cur,now=Math.floor(Date.now()/1000),run=c.st==='run'
     try{
-      if(type==='mode'&&run){const m=arg==='auto'?'automatic':'manual'
-        await Promise.all([fb.patch('commands/'+DEV,{mode:m,ts:now}),fb.patch('sessions/'+c.id,{mode:m}),ev(c.id,'mode_'+arg,now)])}
-      if(type==='toggle'&&run&&HEAD[arg]){const on=!S[arg]
-        await Promise.all([fb.patch('commands/'+DEV,{[HEAD[arg]]:on,ts:now}),ev(c.id,on?'actuator_on':'actuator_off',now,{actuator:HEAD[arg]})])}
+      if(type==='mode'){const m=arg==='auto'?'automatic':'manual'
+        d.commands={...(d.commands||{}),mode:m,ts:now}
+        if(run&&d.sessions?.[c.id])d.sessions[c.id]={...d.sessions[c.id],mode:m}
+        rebuild()
+        const ps=[fb.patch('commands/'+DEV,{mode:m,ts:now})]
+        if(run)ps.push(fb.patch('sessions/'+c.id,{mode:m}),ev(c.id,'mode_'+arg,now))
+        await Promise.all(ps);d.err=null;return}
+      if(type==='toggle'&&HEAD[arg]){const on=!S[arg]
+        d.commands={...(d.commands||{}),[HEAD[arg]]:on,ts:now}
+        rebuild()
+        const ps=[fb.patch('commands/'+DEV,{[HEAD[arg]]:on,ts:now})]
+        if(run)ps.push(ev(c.id,on?'actuator_on':'actuator_off',now,{actuator:HEAD[arg]}))
+        await Promise.all(ps);d.err=null;return}
       if(type==='start'&&!run){
         const nid='S'+pad(1+Math.max(0,...sessionIds(d.sessions).map(i=>parseInt(i.slice(1),10)||0)))
         await fb.put('sessions/'+nid,{batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:Math.round(targetW(arg.w0,arg.m0)*10)/10,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})})
@@ -65,6 +74,12 @@ export function createLive({onAuth,onChange}){
         if(w){const p='sessions/'+c.id+'/'+w.p;await(w.m==='del'?fb.del(p):fb[w.m](p,w.v))}
         // Dibaca skrip kalender (notifikasi/kalender_timbang.gs) untuk membuat pengingat timbang.
         if(c.st==='run')await fb.patch('sessions/'+c.id,{next_weigh_at:nextOf(S.cur).at!=null?Math.round(nextOf(S.cur).at):null})}
+      if(type==='del_session'&&arg&&d.sessions?.[arg]&&d.sessions[arg].status!=='run'){
+        delete d.sessions[arg];delete d.readings[arg];delete d.fin[arg]
+        if(d.active===arg)d.active=null
+        rebuild()
+        await Promise.all([fb.del('sessions/'+arg),fb.del('readings/'+arg).catch(()=>{}),fb.del('events/'+arg).catch(()=>{}),fb.del('predictions/'+arg).catch(()=>{})])
+        d.err=null;return}
       if(type==='clear_live'){
         delete d.readings.LIVE;delete d.readings.monitor;delete d.readings._raw;d.monReadings={};rebuild()
         await Promise.all([fb.del('readings/LIVE'),fb.del('readings/monitor').catch(()=>{})])

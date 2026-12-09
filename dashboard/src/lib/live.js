@@ -76,9 +76,14 @@ export function build(db,now,o={}){
   const pred={fresh,r:fresh?num(p.remaining_time_min):null,rec:fresh?num(p.recommended_temp_c):null}
   const log=Object.entries(db.events||{}).filter(([,e])=>e).map(([k,e])=>eventOf(k,e,c)).sort((a,b)=>b.ts-a.ts||b.id.localeCompare(a.id)).slice(0,30)
   const liveM=(last&&last.m!=null?last.m:null)??nm(dev.moisture_pct,0,100)??c.m0
+  const cmd=db.commands||{},cmdTs=num(cmd.ts)||0,lastTs=last?last.ts:0,useCmd=!run||cmdTs>=lastTs
+  const liveMode=cmd.mode?(cmd.mode==='manual'?'manual':'auto'):c.mode
+  const liveH=useCmd&&cmd.heater!=null?Boolean(cmd.heater):(last?last.hOn:Boolean(dev.heater_on))
+  const liveF=useCmd&&cmd.fan!=null?Boolean(cmd.fan):(last?last.fOn:Boolean(dev.fan_on))
+  const liveD=useCmd&&cmd.motor!=null?Boolean(cmd.motor):(last?last.dOn:Boolean(dev.motor_on))
   return{live:true,ss,cur:c,H,active:run,done:c.st==='done',stopped:c.st==='stop',
-    t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:c.mode,
-    h:last?last.hOn:Boolean(dev.heater_on),f:last?last.fOn:Boolean(dev.fan_on),d:last?last.dOn:Boolean(dev.motor_on),rpm:(last?last.rpm:null)??num(dev.rpm)??0,
+    t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:liveMode,
+    h:liveH,f:liveF,d:liveD,rpm:(last?last.rpm:null)??num(dev.rpm)??0,
     ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>45,age,sT,sR,
     lastW:null/* realtime weight dimatikan: num(dev.weight_g)??(last?last.w:null) */,lastM:nm(dev.moisture_pct,0,100)??(last?last.m:null),soilMv:(last?last.soilMv:null)??num(dev.soil_mv),liveRaw:monRaw,hasLive:Object.keys(monRaw).length>0,pred,log,err:o.err||null,logout:o.logout}
 }
