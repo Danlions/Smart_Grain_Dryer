@@ -5,11 +5,13 @@ import Icon from '../components/Icon'
 import Title from '../components/Title'
 import Toggle from '../components/Toggle'
 import Controls from '../sections/Controls'
+import SessionBar from '../sections/SessionBar'
 import {useT} from '../lib/i18n'
-// Halaman Prototype 3D mesin + kendali aktuator di sebelahnya.
+// Halaman Prototype 3D mesin + kontrol sesi & aktuator.
 export default function Machine3D({S,act}){
   const t=useT(),[rst,setRst]=useState(0),[showInfo,setShowInfo]=useState(false)
   return <div className="g">
+    <SessionBar S={S} act={act}/>
     <Card cls="s8" label={t('m3.t')}>
       <div className="sh">
         <Title icon="cube" tone="var(--s1)">{t('m3.t')}</Title>

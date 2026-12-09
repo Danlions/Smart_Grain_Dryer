@@ -1,17 +1,19 @@
 import {useEffect,useRef,useState} from 'react'
+import {AnimatePresence,motion} from 'motion/react'
 import * as THREE from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {useT} from '../lib/i18n'
 import {sensors} from '../lib/sim'
 
+const DEF_CAM=new THREE.Vector3(-1.65,1.05,1.95),DEF_TGT=new THREE.Vector3(-0.02,0.02,0)
 const HOTSPOTS=[
-  {id:'drum',p:new THREE.Vector3(0,0.34,0.03)},
-  {id:'motor',p:new THREE.Vector3(-0.25,0.27,-0.02)},
+  {id:'drum',p:new THREE.Vector3(0,0.34,0.04)},
+  {id:'motor',p:new THREE.Vector3(-0.25,0.28,-0.04)},
   {id:'rollers',p:new THREE.Vector3(0.17,0.17,0.09)},
   {id:'heater',p:new THREE.Vector3(0.26,0.27,0.05)},
   {id:'blower',p:new THREE.Vector3(0.36,0.24,0.04)},
-  {id:'psu',p:new THREE.Vector3(-0.08,0.08,0.21)},
+  {id:'psu',p:new THREE.Vector3(-0.34,0.21,0.0)},
   {id:'frame',p:new THREE.Vector3(0,0.125,0.10)}
 ]
 
@@ -23,7 +25,6 @@ function drawLcd(ctx,S){
   ctx.lineWidth=4
   ctx.strokeRect(8,8,W-16,H-16)
 
-  // Header
   ctx.fillStyle='#0b2b38'
   ctx.fillRect(10,10,W-20,42)
   ctx.fillStyle='#8fd8f8'
@@ -35,7 +36,6 @@ function drawLcd(ctx,S){
   ctx.fillText(S.live?'LIVE':'SIM',W-22,37)
   ctx.textAlign='left'
 
-  // 3 Sensor SHT31 (Suhu & RH)
   const sr=S.live?{T:S.sT||[null,null,null],R:S.sR||[null,null,null]}:sensors(S)
   for(let i=0;i<3;i++){
     const y=66+i*56
@@ -57,7 +57,6 @@ function drawLcd(ctx,S){
     ctx.textAlign='left'
   }
 
-  // Moisture (%) & RPM
   const noM=S.live&&S.H.length===0&&S.lastM==null
   const mTxt=noM?'--.-%':(S.M!=null?S.M.toFixed(1)+'%':'--.-%')
   const rpmVal=S.live?Math.round(S.rpm||0):(S.d?30:0)
@@ -84,7 +83,6 @@ function drawLcd(ctx,S){
   ctx.font='bold 30px monospace'
   ctx.fillText(rpmVal+' rpm',302,212)
 
-  // Footer status aktuator
   const pills=[['HTR',S.h,'#ff7a45'],['FAN',S.f,'#5ec8ff'],['DRM',S.d,'#3ddc97']]
   pills.forEach(([lbl,on,col],idx)=>{
     const x=20+idx*160,y=246
@@ -99,24 +97,17 @@ function drawLcd(ctx,S){
   })
 }
 
-// Penampil 3D Prototype berbasis Three.js: memuat /dryer.glb, menggerakkan tutup drum otomatis,
-// drum/gear/pinion, impeller blower keong, koil heater, aliran udara, Mini LCD dinamis, serta titik info bagian.
+// Penampil 3D Prototype berbasis Three.js: memuat /dryer.glb, tutup drum lengkung otomatis,
+// drum/gear/pinion, blower keong, koil heater, aliran udara, Mini LCD dinamis, serta titik info smooth.
 export default function Dryer3D({S,resetSig,showInfo}){
-  const t=useT(),hostRef=useRef(null),stateRef=useRef(S),infoRef=useRef(showInfo),ctrlRef=useRef(null),camRef=useRef(null)
+  const t=useT(),hostRef=useRef(null),stateRef=useRef(S),infoRef=useRef(showInfo),resetRef=useRef(false)
   const dotRefs=useRef([]),lcdRef=useRef(null)
   const [status,setStatus]=useState('load'),[sel,setSel]=useState(null)
   stateRef.current=S
   infoRef.current=showInfo
 
   useEffect(()=>{if(!showInfo)setSel(null)},[showInfo])
-
-  useEffect(()=>{
-    const ctrl=ctrlRef.current,cam=camRef.current
-    if(!ctrl||!cam)return
-    cam.position.set(1.65,1.05,1.85)
-    ctrl.target.set(0,0.02,0)
-    ctrl.update()
-  },[resetSig])
+  useEffect(()=>{if(resetSig>0)resetRef.current=true},[resetSig])
 
   useEffect(()=>{
     const lcd=lcdRef.current
@@ -133,8 +124,7 @@ export default function Dryer3D({S,resetSig,showInfo}){
 
     const scene=new THREE.Scene()
     const cam=new THREE.PerspectiveCamera(40,(el.clientWidth||640)/(el.clientHeight||400),0.05,50)
-    cam.position.set(1.65,1.05,1.85)
-    camRef.current=cam
+    cam.position.copy(DEF_CAM)
 
     const ren=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})
     ren.setPixelRatio(Math.min(window.devicePixelRatio||1,2))
@@ -150,9 +140,10 @@ export default function Dryer3D({S,resetSig,showInfo}){
     ctrl.minDistance=0.85
     ctrl.maxDistance=5.0
     ctrl.maxPolarAngle=Math.PI*0.52
-    ctrl.target.set(0,0.02,0)
+    ctrl.target.copy(DEF_TGT)
     ctrl.update()
-    ctrlRef.current=ctrl
+    const cancelReset=()=>{resetRef.current=false}
+    ctrl.addEventListener('start',cancelReset)
 
     scene.add(new THREE.HemisphereLight(0xd9eefc,0x102836,1.15))
     const key=new THREE.DirectionalLight(0xffffff,2.1)
@@ -225,12 +216,12 @@ export default function Dryer3D({S,resetSig,showInfo}){
         const drumAxisPt=new THREE.Vector3(0,dc.y,dc.z)
         drumPivot=reparentPivot(root,[drumBody,drumGrain,drumGear],drumAxisPt)
         if(drumLid){
-          // Tutup menempel di engsel atas bukaan drum (relatif terhadap drumPivot)
-          const hingeLocal=new THREE.Vector3(0,0.363-drumAxisPt.y,0.018-drumAxisPt.z)
+          // Engsel tutup lengkung tepat di (0, -21.5 mm, 362.7 mm) Sculta -> (0, 0.3627, 0.0215) glTF
+          const hy=0.3627,hz=0.0215
           lidPivot=new THREE.Group()
-          lidPivot.position.copy(hingeLocal)
+          lidPivot.position.set(0,hy-drumAxisPt.y,hz-drumAxisPt.z)
           drumPivot.add(lidPivot)
-          drumLid.position.sub(new THREE.Vector3(0,0.363,0.018))
+          drumLid.position.sub(new THREE.Vector3(0,hy,hz))
           lidPivot.add(drumLid)
         }
       }
@@ -256,17 +247,16 @@ export default function Dryer3D({S,resetSig,showInfo}){
       }
       if(lcdScreen){
         const lc=boxCenter(lcdScreen)
-        const tilt=-35*Math.PI/180
         const plane=new THREE.Mesh(
-          new THREE.PlaneGeometry(0.104,0.056),
+          new THREE.PlaneGeometry(0.082,0.048),
           new THREE.MeshBasicMaterial({map:lcdTex})
         )
-        plane.rotation.x=tilt
-        plane.position.set(lc.x,lc.y+Math.sin(Math.abs(tilt))*0.0024,lc.z+Math.cos(tilt)*0.0024)
+        plane.rotation.order='YXZ'
+        plane.rotation.set(-35*Math.PI/180,-Math.PI/2,0)
+        plane.position.set(lc.x-0.8192*0.0022,lc.y+0.5736*0.0022,lc.z)
         root.add(plane)
       }
 
-      // Partikel aliran udara dari blower keong -> heater -> masuk ke drum
       const N=48
       airPos=new Float32Array(N*3)
       airMeta=Array.from({length:N},(_,i)=>({t:i/N,ang:(i*2.39996)%(Math.PI*2),rad:0.006+(i%5)*0.004}))
@@ -292,17 +282,30 @@ export default function Dryer3D({S,resetSig,showInfo}){
     })
     ro.observe(el)
 
-    let lastT=performance.now(),glow=0,flow=0,lidAngle=0
+    const initRun=Boolean(stateRef.current?.d||stateRef.current?.h||stateRef.current?.f||stateRef.current?.active)
+    let lastT=performance.now(),glow=0,flow=0,lidAngle=initRun?0:-0.95
     const tick=now=>{
       if(dead)return
       const dt=Math.min(0.05,(now-lastT)/1000)
       lastT=now
       const cur=stateRef.current||{}
-      const dOn=Boolean(cur.d),fOn=Boolean(cur.f),hOn=Boolean(cur.h),running=dOn||fOn||hOn
+      const dOn=Boolean(cur.d),fOn=Boolean(cur.f),hOn=Boolean(cur.h),running=dOn||fOn||hOn||Boolean(cur.active)
+
+      if(resetRef.current){
+        if(reduce){
+          cam.position.copy(DEF_CAM);ctrl.target.copy(DEF_TGT);resetRef.current=false
+        }else{
+          const k=Math.min(1,dt*8)
+          cam.position.lerp(DEF_CAM,k)
+          ctrl.target.lerp(DEF_TGT,k)
+          if(cam.position.distanceTo(DEF_CAM)<0.01&&ctrl.target.distanceTo(DEF_TGT)<0.01){
+            cam.position.copy(DEF_CAM);ctrl.target.copy(DEF_TGT);resetRef.current=false
+          }
+        }
+      }
 
       if(lidPivot){
-        // Saat mesin menyala (atau aktuator aktif), tutup menutup (0); saat diam, terbuka (-1.05 rad)
-        const targetLid=running?0:-1.05
+        const targetLid=running?0:-0.95
         if(reduce)lidAngle=targetLid
         else lidAngle+=(targetLid-lidAngle)*Math.min(1,dt*7)
         lidPivot.rotation.x=lidAngle
@@ -315,7 +318,6 @@ export default function Dryer3D({S,resetSig,showInfo}){
           drumPivot.rotation.x+=radS*dt
           if(pinionPivot)pinionPivot.rotation.x-=radS*1.8*dt
         }else if(!dOn&&drumPivot){
-          // Kembalikan sudut drum ke posisi tegak agar tutup menghadap atas saat diam
           const rem=drumPivot.rotation.x%(Math.PI*2)
           drumPivot.rotation.x=rem>Math.PI?rem-Math.PI*2:rem
           drumPivot.rotation.x+=(0-drumPivot.rotation.x)*Math.min(1,dt*4)
@@ -371,16 +373,16 @@ export default function Dryer3D({S,resetSig,showInfo}){
 
       if(modelRoot&&infoRef.current){
         for(let i=0;i<HOTSPOTS.length;i++){
-          const btn=dotRefs.current[i]
-          if(!btn)continue
+          const pin=dotRefs.current[i]
+          if(!pin)continue
           projV.copy(HOTSPOTS[i].p)
           modelRoot.localToWorld(projV)
           projV.project(cam)
           const vis=projV.z>=-1&&projV.z<=1
-          btn.style.opacity=vis?'1':'0'
-          btn.style.pointerEvents=vis?'auto':'none'
-          btn.style.left=((projV.x*0.5+0.5)*100)+'%'
-          btn.style.top=((-projV.y*0.5+0.5)*100)+'%'
+          pin.style.opacity=vis?'1':'0'
+          pin.style.pointerEvents=vis?'auto':'none'
+          pin.style.left=((projV.x*0.5+0.5)*100)+'%'
+          pin.style.top=((-projV.y*0.5+0.5)*100)+'%'
         }
       }
 
@@ -392,6 +394,7 @@ export default function Dryer3D({S,resetSig,showInfo}){
       dead=true
       cancelAnimationFrame(raf)
       if(ro)ro.disconnect()
+      ctrl.removeEventListener('start',cancelReset)
       ctrl.dispose()
       lcdTex.dispose()
       ren.dispose()
@@ -401,13 +404,24 @@ export default function Dryer3D({S,resetSig,showInfo}){
 
   return <div ref={hostRef} className="v3d">
     {status!=='ready'&&<div className="v3d-ov"><span>{t(status==='err'?'m3.err':'m3.ld')}</span></div>}
-    {status==='ready'&&showInfo&&<div className="v3d-dots">
-      {HOTSPOTS.map((h,i)=><button key={h.id} ref={r=>dotRefs.current[i]=r} type="button" className={'v3d-dot'+(sel===h.id?' on':'')}
-        aria-label={t('hp.'+h.id)} onClick={()=>setSel(s=>s===h.id?null:h.id)}>{i+1}</button>)}
-    </div>}
-    {sel&&showInfo&&<div className="v3d-tip" role="status">
-      <div><b>{t('hp.'+sel)}</b><p className="mut">{t('hp.'+sel+'.d')}</p></div>
-      <button type="button" className="b sm" aria-label={t('ss.no')} onClick={()=>setSel(null)}>×</button>
-    </div>}
+    <AnimatePresence>
+      {status==='ready'&&showInfo&&<motion.div className="v3d-dots" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:0.18}}>
+        {HOTSPOTS.map((h,i)=><div key={h.id} ref={r=>dotRefs.current[i]=r} className="v3d-pin">
+          <motion.button type="button" className={'v3d-dot'+(sel===h.id?' on':'')} aria-label={t('hp.'+h.id)}
+            initial={{scale:0,opacity:0}} animate={{scale:1,opacity:1}} exit={{scale:0,opacity:0}}
+            transition={{type:'spring',stiffness:420,damping:24,delay:i*0.035}}
+            whileHover={{scale:1.15}} whileTap={{scale:0.92}}
+            onClick={()=>setSel(s=>s===h.id?null:h.id)}>{i+1}</motion.button>
+        </div>)}
+      </motion.div>}
+    </AnimatePresence>
+    <AnimatePresence mode="wait">
+      {sel&&showInfo&&<motion.div key={sel} className="v3d-tip" role="status"
+        initial={{opacity:0,y:12,scale:0.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:8,scale:0.97}}
+        transition={{duration:0.22,ease:[0.22,1,0.36,1]}}>
+        <div><b>{t('hp.'+sel)}</b><p className="mut">{t('hp.'+sel+'.d')}</p></div>
+        <button type="button" className="b sm" aria-label={t('ss.no')} onClick={()=>setSel(null)}>×</button>
+      </motion.div>}
+    </AnimatePresence>
   </div>
 }
