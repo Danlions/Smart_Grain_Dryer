@@ -18,7 +18,8 @@ const P={
   fan:<><circle cx="12" cy="12" r="1.3"/>{[0,120,240].map(a=><path key={a} transform={`rotate(${a} 12 12)`} d="M12 10.7c-1.2-3.6-.8-7.4 2-8.2 2.4-.7 3 3.4-2 8.2z"/>)}</>,
   drum:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M18.9 16l-4.7-2.8M5.1 16l4.7-2.8"/></>,
   trash:<><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></>,
-  cube:<><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></>
+  cube:<><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></>,
+  info:<><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></>
 }
 export default function Icon({n,...p}){
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>{P[n]}</svg>
