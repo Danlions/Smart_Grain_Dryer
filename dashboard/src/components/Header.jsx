@@ -1,5 +1,6 @@
 import {motion} from 'motion/react'
 import LangToggle from './LangToggle'
+import ThemeToggle from './ThemeToggle'
 import {useT} from '../lib/i18n'
 // Bilah atas melayang (sticky): satu pil kaca berisi logo + judul dan tab halaman; tombol bahasa pil terpisah di kanan.
 // hidden: tersembunyi selama pemuat pertama, lalu memudar masuk (hanya opacity agar animasi garis bawah navigasi tidak terganggu).
@@ -11,6 +12,6 @@ export default function Header({route,hidden}){
       <nav className="nav tabs" aria-label={t('nav.l')}>{links.map(([k,h,l])=><motion.a key={k} href={h} className={route===k?'on':''} aria-current={route===k?'page':undefined} whileTap={{scale:.95}}>
         {/* layoutId: Motion memindahkan kaca sorotan yang sama dari tautan lama ke tautan baru; pegas agak longgar agar terasa seperti cairan */}
         {route===k&&<motion.span className="ul" layoutId="nav-ul" transition={{type:'spring',stiffness:380,damping:30}}/>}<span>{t(l)}</span></motion.a>)}</nav></div>
-    <LangToggle/>
+    <div className="hd-r"><LangToggle/><ThemeToggle/></div>
   </motion.header>
 }

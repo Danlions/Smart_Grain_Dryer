@@ -14,6 +14,7 @@ import useDryerSim from './hooks/useDryerSim'
 import useHashRoute from './hooks/useHashRoute'
 import {configured,hasSession,signOut} from './lib/firebase'
 import {LangProvider} from './lib/i18n'
+import {ThemeProvider} from './lib/theme'
 import Dashboard from './pages/Dashboard'
 import History from './pages/History'
 import Weigh from './pages/Weigh'
@@ -52,4 +53,4 @@ function Root(){
     <AnimatePresence>{loading&&<PageLoader key="ld" label={lbl} ms={ms}/>}</AnimatePresence>
     <ScrollTop/></>
 }
-export default function App(){return <LangProvider><MotionConfig reducedMotion="user"><Root/></MotionConfig></LangProvider>}
+export default function App(){return <ThemeProvider><LangProvider><MotionConfig reducedMotion="user"><Root/></MotionConfig></LangProvider></ThemeProvider>}

@@ -7,14 +7,16 @@ import {useT} from '../lib/i18n'
 import {sensors} from '../lib/sim'
 import dryerUrl from '../assets/dryer.glb?url'
 
-const DEF_CAM=new THREE.Vector3(-1.65,1.05,1.95),DEF_TGT=new THREE.Vector3(-0.02,0.02,0)
+const DEF_CAM=new THREE.Vector3(-1.55,1.15,1.95),DEF_TGT=new THREE.Vector3(-0.02,0.02,0)
 const HOTSPOTS=[
   {id:'drum',p:new THREE.Vector3(0,0.34,0.04)},
-  {id:'motor',p:new THREE.Vector3(-0.25,0.28,-0.04)},
+  {id:'sht',p:new THREE.Vector3(0,0.325,-0.05)},
+  {id:'moist',p:new THREE.Vector3(-0.035,0.26,-0.02)},
+  {id:'motor',p:new THREE.Vector3(-0.24,0.28,-0.04)},
   {id:'rollers',p:new THREE.Vector3(0.17,0.17,0.09)},
-  {id:'heater',p:new THREE.Vector3(0.26,0.27,0.05)},
-  {id:'blower',p:new THREE.Vector3(0.36,0.24,0.04)},
-  {id:'psu',p:new THREE.Vector3(-0.34,0.21,0.0)},
+  {id:'heater',p:new THREE.Vector3(0.255,0.255,0.05)},
+  {id:'blower',p:new THREE.Vector3(0.35,0.235,0.0)},
+  {id:'psu',p:new THREE.Vector3(-0.32,0.22,0.08)},
   {id:'frame',p:new THREE.Vector3(0,0.125,0.10)}
 ]
 
@@ -249,12 +251,11 @@ export default function Dryer3D({S,resetSig,showInfo}){
       if(lcdScreen){
         const lc=boxCenter(lcdScreen)
         const plane=new THREE.Mesh(
-          new THREE.PlaneGeometry(0.082,0.048),
+          new THREE.PlaneGeometry(0.078,0.048),
           new THREE.MeshBasicMaterial({map:lcdTex})
         )
-        plane.rotation.order='YXZ'
-        plane.rotation.set(-35*Math.PI/180,-Math.PI/2,0)
-        plane.position.set(lc.x-0.8192*0.0022,lc.y+0.5736*0.0022,lc.z)
+        plane.rotation.set(-35*Math.PI/180,0,0)
+        plane.position.set(lc.x,lc.y+0.5736*0.0024,lc.z+0.8192*0.0024)
         root.add(plane)
       }
 
@@ -324,7 +325,7 @@ export default function Dryer3D({S,resetSig,showInfo}){
           drumPivot.rotation.x+=(0-drumPivot.rotation.x)*Math.min(1,dt*4)
         }
         if(fOn&&impellerPivot){
-          impellerPivot.rotation.z+=18*dt
+          impellerPivot.rotation.y+=18*dt
         }
       }
 
@@ -348,13 +349,13 @@ export default function Dryer3D({S,resetSig,showInfo}){
             let x,y,z
             if(u<0.25){
               const q=u/0.25
-              x=0.355-q*0.05
-              y=0.235+q*0.03+Math.sin(p.ang+u*10)*0.008
+              x=0.352-q*0.054
+              y=0.226+q*0.029+Math.sin(p.ang+u*10)*0.006
               z=Math.cos(p.ang+u*10)*0.008
             }else if(u<0.55){
               const q=(u-0.25)/0.30
-              x=0.305-q*0.115
-              y=0.265+Math.sin(p.ang)*p.rad
+              x=0.298-q*0.108
+              y=0.255+Math.sin(p.ang)*p.rad
               z=Math.cos(p.ang)*p.rad
             }else{
               const q=(u-0.55)/0.45
