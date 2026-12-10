@@ -7,16 +7,16 @@ import {useT} from '../lib/i18n'
 import {sensors} from '../lib/sim'
 import dryerUrl from '../assets/dryer.glb?url'
 
-const DEF_CAM=new THREE.Vector3(-1.55,1.15,1.95),DEF_TGT=new THREE.Vector3(-0.02,0.02,0)
+const DEF_CAM=new THREE.Vector3(1.55,1.15,1.95),DEF_TGT=new THREE.Vector3(0.02,0.02,0)
 const HOTSPOTS=[
   {id:'drum',p:new THREE.Vector3(0,0.34,0.04)},
-  {id:'sht',p:new THREE.Vector3(0,0.325,-0.05)},
-  {id:'moist',p:new THREE.Vector3(-0.035,0.26,-0.02)},
-  {id:'motor',p:new THREE.Vector3(-0.24,0.28,-0.04)},
-  {id:'rollers',p:new THREE.Vector3(0.17,0.17,0.09)},
-  {id:'heater',p:new THREE.Vector3(0.255,0.255,0.05)},
-  {id:'blower',p:new THREE.Vector3(0.35,0.235,0.0)},
-  {id:'psu',p:new THREE.Vector3(-0.32,0.22,0.08)},
+  {id:'sht',p:new THREE.Vector3(0,0.285,0)},
+  {id:'moist',p:new THREE.Vector3(-0.02,0.23,0)},
+  {id:'motor',p:new THREE.Vector3(0.24,0.28,-0.04)},
+  {id:'rollers',p:new THREE.Vector3(-0.17,0.17,0.09)},
+  {id:'heater',p:new THREE.Vector3(-0.255,0.255,0.05)},
+  {id:'blower',p:new THREE.Vector3(-0.35,0.235,0)},
+  {id:'psu',p:new THREE.Vector3(0.32,0.22,0.08)},
   {id:'frame',p:new THREE.Vector3(0,0.125,0.10)}
 ]
 
@@ -209,6 +209,7 @@ export default function Dryer3D({S,resetSig,showInfo}){
       const drumGrain=root.getObjectByName('drum_grain')
       const drumGear=root.getObjectByName('drum_gear')
       const drumLid=root.getObjectByName('drum_lid')
+      const drumLatches=root.getObjectByName('drum_latches')
       const pinion=root.getObjectByName('motor_pinion')
       const impeller=root.getObjectByName('blower_impeller')
       const heaterCoil=root.getObjectByName('heater_coil')
@@ -220,12 +221,16 @@ export default function Dryer3D({S,resetSig,showInfo}){
         drumPivot=reparentPivot(root,[drumBody,drumGrain,drumGear],drumAxisPt)
         if(drumLid){
           // Engsel tutup lengkung tepat di (0, -21.5 mm, 362.7 mm) Sculta -> (0, 0.3627, 0.0215) glTF
-          const hy=0.3627,hz=0.0215
+          const hy=0.3627,hz=0.0215,hOff=new THREE.Vector3(0,hy,hz)
           lidPivot=new THREE.Group()
           lidPivot.position.set(0,hy-drumAxisPt.y,hz-drumAxisPt.z)
           drumPivot.add(lidPivot)
-          drumLid.position.sub(new THREE.Vector3(0,hy,hz))
+          drumLid.position.sub(hOff)
           lidPivot.add(drumLid)
+          if(drumLatches){
+            drumLatches.position.sub(hOff)
+            lidPivot.add(drumLatches)
+          }
         }
       }
       if(pinion){
@@ -349,17 +354,17 @@ export default function Dryer3D({S,resetSig,showInfo}){
             let x,y,z
             if(u<0.25){
               const q=u/0.25
-              x=0.352-q*0.054
+              x=-0.352+q*0.054
               y=0.226+q*0.029+Math.sin(p.ang+u*10)*0.006
               z=Math.cos(p.ang+u*10)*0.008
             }else if(u<0.55){
               const q=(u-0.25)/0.30
-              x=0.298-q*0.108
+              x=-0.298+q*0.108
               y=0.255+Math.sin(p.ang)*p.rad
               z=Math.cos(p.ang)*p.rad
             }else{
               const q=(u-0.55)/0.45
-              x=0.190-q*0.33
+              x=-0.190+q*0.33
               const r=p.rad*(1+q*3.2)
               y=0.265+Math.sin(p.ang+q*6)*r
               z=Math.cos(p.ang+q*6)*r

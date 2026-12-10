@@ -1,15 +1,18 @@
-import {motion} from 'motion/react'
+import {AnimatePresence,motion} from 'motion/react'
 import {useT} from '../lib/i18n'
 import {useTheme} from '../lib/theme'
 
-const ICON={
-  day:<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="#2f86cf"/><circle cx="12" cy="12" r="4.5" fill="#ffe066"/><g stroke="#ffe066" strokeWidth="1.8" strokeLinecap="round"><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6 18 18M18 6l-1.4 1.4M7.4 16.6 6 18"/></g></svg>,
-  night:<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="12" fill="#10213d"/><path d="M14.8 5.8a6.4 6.4 0 1 0 3.4 11.4 5.2 5.2 0 0 1-3.4-11.4z" fill="#ffe08a"/><circle cx="17" cy="7.5" r="1" fill="#fff"/><circle cx="18.2" cy="11.2" r=".75" fill="#fff"/></svg>
-}
+const SUN=<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+const MOON=<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a.6.6 0 0 0-.7-.7 8.5 8.5 0 1 0 11.4 11.4.6.6 0 0 0-.7-.7z"/></svg>
 
 export default function ThemeToggle(){
-  const t=useT(),{theme,setTheme}=useTheme()
-  return <div className="nav" role="group" aria-label={t('th')}>{['day','night'].map((k,i)=>
-    <motion.button key={k} className="lb fl" aria-pressed={theme===k} aria-label={t('th.'+k)} title={t('th.'+k)} onClick={()=>setTheme(k)} whileTap={{scale:.95}}>
-      {theme===k&&<motion.span className="ul" layoutId="theme-ul" transition={{type:'spring',stiffness:380,damping:30}}/>}<motion.span style={{display:'flex'}} initial={{scale:0,rotate:-90}} animate={{scale:theme===k?1.08:1,rotate:0}} transition={{type:'spring',stiffness:300,damping:16,delay:.35+i*.1}} whileHover={{scale:1.18,rotate:8}}>{ICON[k]}</motion.span></motion.button>)}</div>
+  const t=useT(),{theme,setTheme}=useTheme(),night=theme==='night'
+  return <motion.button type="button" className="th-btn" aria-pressed={night} aria-label={t(night?'th.day':'th.night')} title={t(night?'th.day':'th.night')}
+    onClick={()=>setTheme(night?'day':'night')} whileHover={{scale:1.08}} whileTap={{scale:.92}}>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span key={theme} style={{display:'flex'}}
+        initial={{rotate:-80,scale:.5,opacity:0}} animate={{rotate:0,scale:1,opacity:1}} exit={{rotate:80,scale:.5,opacity:0}}
+        transition={{duration:.32,ease:[.22,1,.36,1]}}>{night?MOON:SUN}</motion.span>
+    </AnimatePresence>
+  </motion.button>
 }
