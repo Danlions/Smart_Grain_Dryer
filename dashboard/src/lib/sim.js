@@ -13,6 +13,7 @@ export const sensors=S=>{const r=20+(S.M-TG)*3.3;return{T:[S.T+.6,S.T+.1,S.T-.6]
 // Mode langsung: prediksi dan rekomendasi berasal dari database (ditulis skrip ML), bukan dihitung di sini.
 export const remOf=S=>S.live?(S.active&&S.pred.fresh?S.pred.r:null):remaining(S)
 export const recOf=S=>S.live?(S.pred.fresh?S.pred.rec:null):rec(S)
+export const predWOf=S=>S.live?(S.pred.fresh?S.pred.w:null):(S.w0>0?weight(S):null)
 export const kOf=(S,r)=>S.live?(r>0&&S.M>TG?Math.log((S.M-Me)/(TG-Me))/r:0):kr(S)   // laju yang membuat kurva proyeksi tepat sampai 14% pada waktu prediksi
 export const hist=(S,fn)=>S.H.map(p=>[p.t,fn(p)])
 export const isStale=S=>S.age>45

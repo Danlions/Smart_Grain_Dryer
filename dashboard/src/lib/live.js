@@ -73,7 +73,8 @@ export function build(db,now,o={}){
   // prediksi hanya dianggap baru bila dihitung dari pembacaan terkini dan data masih mengalir; jangan tampilkan prediksi lama seolah baru
   const pk=Object.keys(db.preds||{}).sort().pop(),p=pk?db.preds[pk]:null,pts=p?(num(p.based_on_reading_ts)??Number(pk)):null
   const fresh=Boolean(run&&p&&Number.isFinite(pts)&&last&&last.ts-pts<=60&&age<=45)
-  const pred={fresh,r:fresh?num(p.remaining_time_min):null,rec:fresh?num(p.recommended_temp_c):null}
+  const pw=fresh?(num(p.predicted_weight_g)??num(p.est_weight_g)??num(p.weight_g)??(num(p.est_moisture_pct)!=null&&c.wd>0?c.wd/(1-num(p.est_moisture_pct)/100):null)):null
+  const pred={fresh,r:fresh?num(p.remaining_time_min):null,rec:fresh?num(p.recommended_temp_c):null,w:pw}
   const log=Object.entries(db.events||{}).filter(([,e])=>e).map(([k,e])=>eventOf(k,e,c)).sort((a,b)=>b.ts-a.ts||b.id.localeCompare(a.id)).slice(0,30)
   const liveM=(last&&last.m!=null?last.m:null)??nm(dev.moisture_pct,0,100)??c.m0
   const cmd=db.commands||{},cmdTs=num(cmd.ts)||0,lastTs=last?last.ts:0,useCmd=!run||cmdTs>=lastTs

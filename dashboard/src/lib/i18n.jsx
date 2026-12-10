@@ -18,7 +18,7 @@ mca:['Grafik estimasi kadar air dengan proyeksi dan target 14 persen','Estimated
 'c.mode':['Mode','Mode'],'c.auto':['Otomatis','Automatic'],'c.man':['Manual','Manual'],'c.ha':['Aktuator (perangkat penggerak) diatur otomatis mengikuti rekomendasi ML.','Actuators (the moving parts) follow the ML recommendation automatically.'],
 'c.hm':['Anda mengatur aktuator sendiri. Batas 60 °C tetap dijaga ESP32.','You control the actuators. The 60 °C limit is still enforced by the ESP32.'],'c.act':['Aktuator','Actuators'],
 'act.h':['Heater','Heater'],'act.f':['Kipas','Fan'],'act.d':['Motor drum','Drum motor'],'on1':['Hidup','On'],'off1':['Mati','Off'],
-'c.rec':['Rekomendasi suhu (ML)','Temperature recommendation (ML)'],'c.note':['Saran suhu heater berikutnya. Batas aman 60 °C dijaga lokal di ESP32, bukan oleh ML.','Suggested next heater temperature. The 60 °C safety limit is enforced locally on the ESP32, not by ML.'],
+'c.rec':['Prediksi Berat saat ini','Predicted current weight'],'c.note':['Estimasi berat gabah saat ini dari model ML karena load cell tidak menimbang saat drum berputar.','Current grain weight estimated by the ML model since the load cell does not weigh while the drum rotates.'],
 'g.t':['Suhu (°C)','Temperature (°C)'],'g.lim':['batas 60 °C','60 °C limit'],'g.1':['Sensor 1','Sensor 1'],'g.2':['Sensor 2','Sensor 2'],'g.3':['Sensor 3','Sensor 3'],'g.ta':['Grafik suhu tiga sensor','Three-sensor temperature chart'],
 'g.r':['Kelembapan udara (%)','Air humidity (%)'],'g.rn':['Average','Average'],'g.ra':['Grafik kelembapan','Humidity chart'],
 'g.w':['Berat (g)','Weight (g)'],'g.wn':['Turun seiring air menguap','Drops as water evaporates'],'g.wa':['Grafik berat','Weight chart'],
