@@ -24,11 +24,11 @@ function DelDialog({s,onClose,onConfirm}){
 // Daftar sesi: satu baris = satu sesi. Sesi + batch digabung di satu sel, angka rata kanan, status/training berupa lencana.
 // Di layar sempit (<760px) tabel berubah jadi kartu; label tiap nilai diambil dari data-label.
 export default function History({S,act}){
-  const t=useT(),c=S.cur,rows=[...S.ss].reverse(),[delS,setDelS]=useState(null)
+  const t=useT(),c=S.active?S.cur:S.ss[S.ss.length-1]||null,rows=[...S.ss].reverse(),[delS,setDelS]=useState(null)
   const ts=x=>x?Math.floor(x.getTime()/1000):null   // epoch detik, sama dengan skema database
   const db=c?{active_session:S.active?c.id:null,['sessions/'+c.id]:{status:c.st,batch_id:c.batch,initial_weight_g:c.w0,initial_moisture_pct:c.m0,target_moisture_pct:14,target_weight_g:Math.round(c.wt),mode:c.mode==='manual'?'manual':'automatic',start_time:ts(c.start),end_time:ts(c.end)}}:{active_session:null}
   // durasi: sesi berjalan = waktu sejauh ini, sesi lain = lama sampai selesai/dihentikan (menit simulasi)
-  const dur=s=>s.st==='run'?S.t:s.tEnd,mnt=s=>{const m=dur(s);return Math.floor(m/60)+t('u.h')+' '+Math.round(m%60)+t('u.m')}
+  const dur=s=>s.st==='run'?S.t:(s.tEnd??0),mnt=s=>{const m=dur(s);return Math.floor(m/60)+t('u.h')+' '+Math.round(m%60)+t('u.m')}
   const stt={run:['ss.run','ok'],done:['ss.done','ok'],stop:['ss.stop','warn']}
   const cols=[['r.id','',t('r.id')+' / '+t('r.ba')],['r.st','',t('r.st')],['r.du','n',t('r.du')],['ss.m0','n',t('ss.m0')],['ss.w0','n',t('ss.w0')],['ss.wt','n',t('ss.wt')],['r.tr','',t('r.tr')],['r.ex','ac',t('r.ex')]]
   return <div className="g"><Card cls="s12" label={t('r.t')}>

@@ -100,7 +100,7 @@ export default function Weighing({S,act}){
   const t=useT(),now=useNow(),c=S.cur,[by,setBy]=useState(()=>{try{return localStorage.getItem('wg-by')||''}catch{return''}}),[note,setNote]=useState(''),[delItem,setDelItem]=useState(null)
   // Hanya sesi yang berjalan ditampilkan; sesi yang sudah selesai atau dihentikan dibaca di Riwayat.
   if(!c||c.st!=='run')return <Card cls="s12" label={t('wg.t')} delay={.04}><Title icon="weight" tone="var(--gold)">{t('wg.t')}</Title>
-    <p className="mut">{c&&c.st!=='none'?t('wg.ed',{id:c.id}):t('wg.e')}</p></Card>
+    <p className="mut">{c&&c.st!=='none'&&c.st!=='live'?t('wg.ed',{id:c.id}):t('wg.e')}</p></Card>
   const live=true,{rows}=calc(c),notes=notesOf(c),open=rows.findIndex(r=>r.w==null||r.go==null)
   const who=()=>by.trim()||'-'
   const keyOf=ts=>ts+'_'+Math.random().toString(36).slice(2,5)

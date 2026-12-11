@@ -23,7 +23,7 @@ function sessionOf(id,s,raw,now){
   s=s||{}
   const m0=num(s.initial_moisture_pct)||0,w0=num(s.initial_weight_g)||0,first=Object.keys(raw||{}).map(Number).filter(Number.isFinite).sort((a,b)=>a-b)[0]
   const t0=num(s.start_time)??first??now,st=ST[s.status]||'stop',endTs=num(s.end_time)
-  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:num(s.target_weight_g)??(w0&&m0?targetW(w0,m0):0),st,t0,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto'}
+  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:num(s.target_weight_g)??(w0&&m0?targetW(w0,m0):0),st,t0,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',raw:raw||{}}
   c.H=pointsOf(raw,c)
   c.weighings=s.weighings||{};c.notes=s.notes||{};c.wk=num(s.dry_source_g)
   c.tEnd=st==='run'?null:endTs?Math.max(0,(endTs-t0)/60):c.H.length?c.H[c.H.length-1].t:0
@@ -39,6 +39,7 @@ function eventOf(key,e,c){
   else if((e.type==='actuator_on'||e.type==='actuator_off')&&ACT[e.actuator]){k=e.type==='actuator_on'?'l.on':'l.off';p={a:'act.'+ACT[e.actuator]}}
   else if(e.type==='session_start'){k='l.sess';p={id:c.id,b:c.batch,m:c.m0}}
   else if(e.type==='session_stop'){k='l.stop';p={id:c.id}}
+  else if(e.type==='session_resume'){k='l.res';p={id:c.id}}
   return{id:key,ts:ts||0,t,k,p}}
 
 const NO_SESSION={id:'—',batch:'—',m0:0,w0:0,wd:0,wt:0,st:'none',H:[],tEnd:0,trainable:null,end:null,mode:'auto'}
@@ -51,17 +52,19 @@ function pickMonRaw(db){
 }
 
 export function build(db,now,o={}){
-  const sess=db.sessions||{},curId=pickCur(sess,db.active)
+  const sess=db.sessions||{}
   const ss=sessionIds(sess).map(id=>sessionOf(id,sess[id],(db.readings||{})[id],now))
-  const c=ss.find(x=>x.id===curId)||{...NO_SESSION,t0:now,start:new Date(now*1000)}
-  const dev=db.device||{},run=c.st==='run',monRaw=pickMonRaw(db)
-  let H=c.H
-  if(!run){
+  const runSess=ss.find(x=>x.id===db.active&&x.st==='run')||ss.find(x=>x.st==='run')||null
+  const dev=db.device||{},run=Boolean(runSess),monRaw=pickMonRaw(db)
+  let c,H
+  if(run){
+    c=runSess;H=c.H
+  }else{
     const monKeys=Object.keys(monRaw).map(Number).filter(Number.isFinite).sort((a,b)=>a-b)
-    if(monKeys.length){
-      const m0=c.m0||nm(dev.moisture_pct,0,100)||0,w0=c.w0||num(dev.weight_g)||0
-      H=pointsOf(monRaw,{t0:monKeys[0],wd:w0*(1-m0/100)})
-    }
+    const m0Live=nm(dev.moisture_pct,0,100)??0,w0Live=num(dev.weight_g)??0
+    H=monKeys.length?pointsOf(monRaw,{t0:monKeys[0],wd:w0Live*(1-m0Live/100)}):[]
+    const liveM0=H[0]?.m??m0Live
+    c={...NO_SESSION,id:'LIVE',batch:'LIVE',st:'live',m0:liveM0,w0:w0Live,wd:w0Live*(1-liveM0/100),wt:0,t0:monKeys[0]??now,start:new Date((monKeys[0]??now)*1000),H,raw:monRaw}
   }
   const last=H[H.length-1]||null
   const seen=Math.max(last?last.ts:0,num(dev.last_seen)||0)
@@ -82,7 +85,7 @@ export function build(db,now,o={}){
   const liveH=useCmd&&cmd.heater!=null?Boolean(cmd.heater):(last?last.hOn:Boolean(dev.heater_on))
   const liveF=useCmd&&cmd.fan!=null?Boolean(cmd.fan):(last?last.fOn:Boolean(dev.fan_on))
   const liveD=useCmd&&cmd.motor!=null?Boolean(cmd.motor):(last?last.dOn:Boolean(dev.motor_on))
-  return{live:true,ss,cur:c,H,active:run,done:c.st==='done',stopped:c.st==='stop',
+  return{live:true,ss,cur:c,H,active:run,done:false,stopped:false,
     t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:liveMode,
     h:liveH,f:liveF,d:liveD,rpm:(last?last.rpm:null)??num(dev.rpm)??0,
     ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>45,age,sT,sR,

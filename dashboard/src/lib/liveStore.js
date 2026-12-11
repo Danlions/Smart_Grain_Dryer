@@ -63,10 +63,20 @@ export function createLive({onAuth,onChange}){
         await Promise.all(ps);d.err=null;return}
       if(type==='start'&&!run){
         const nid='S'+pad(1+Math.max(0,...sessionIds(d.sessions).map(i=>parseInt(i.slice(1),10)||0)))
+        d.fin[nid]=false
         d.commands={...(d.commands||{}),mode:'automatic',motor:true,session_id:nid,ts:now}
         await fb.put('sessions/'+nid,{batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:Math.round(targetW(arg.w0,arg.m0)*10)/10,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})})
         await fb.put('active_session',nid)
         await Promise.all([fb.patch('commands/'+DEV,{mode:'automatic',motor:true,session_id:nid,ts:now}),ev(nid,'session_start',now),ev(nid,'actuator_on',now,{actuator:'motor'})])}
+      if(type==='resume'&&!run){
+        const rid=arg||pickCur(d.sessions,d.active)
+        if(rid&&d.sessions?.[rid]&&d.sessions[rid].status==='stop'){
+          const s=d.sessions[rid],m=s.mode==='manual'?'manual':'automatic'
+          d.fin[rid]=false
+          d.commands={...(d.commands||{}),mode:m,motor:true,session_id:rid,ts:now}
+          await fb.patch('sessions/'+rid,{status:'run',end_time:null,next_weigh_at:now+MAXGAP*60})
+          await fb.put('active_session',rid)
+          await Promise.all([fb.patch('commands/'+DEV,{mode:m,motor:true,session_id:rid,ts:now}),ev(rid,'session_resume',now),ev(rid,'actuator_on',now,{actuator:'motor'})])}}
       if(type==='stop'&&run){const ok=Boolean(arg?.done)   // berat timbang sudah di batas berhenti: sesi selesai, dipakai training
         await fb.patch('sessions/'+c.id,{status:ok?'done':'stop',end_time:now,next_weigh_at:null});await fb.del('active_session')
         await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,ok?'done':'session_stop',now)])}

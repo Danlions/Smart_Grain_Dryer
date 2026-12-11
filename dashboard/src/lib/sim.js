@@ -63,6 +63,10 @@ export function act(S,type,arg){
   if(type==='sensor2'){S.bad2=!S.bad2;log(S,S.bad2?'l.sb2':'l.sg2')}
   if(type==='over'&&S.active){S.T=68;log(S,'l.ot')}
   if(type==='start'&&!S.active)begin(S,arg)
+  if(type==='resume'&&!S.active){
+    const rc=(arg&&S.ss.find(s=>s.id===arg&&s.st==='stop'))||[...S.ss].reverse().find(s=>s.st==='stop')
+    if(rc){rc.st='run';rc.end=null;rc.tEnd=null;rc.trainable=null;Object.assign(S,{cur:rc,H:rc.H,t:rc.H.length?rc.H[rc.H.length-1].t:S.t,M:rc.H.length?rc.H[rc.H.length-1].m:rc.m0,m0:rc.m0,w0:rc.w0,wd:rc.wd,mode:'auto',h:true,f:true,d:true,ov:false,done:false,stopped:false,active:true});log(S,'l.res',{id:rc.id})}
+  }
   if(type==='stop'&&S.active){const ok=arg?.done;S.stopped=!ok;S.done=!!ok;end(S,ok?'done':'stop');log(S,ok?'l.tg':'l.stop',{id:S.cur.id})}
   if(type==='weigh'&&S.cur)weighOn(S.cur,arg)
   if(type==='del_session'&&arg){S.ss=S.ss.filter(s=>s.id!==arg);if(S.cur?.id===arg){const n=S.ss[S.ss.length-1]||null;Object.assign(S,{cur:n,H:n?n.H:[],done:n?.st==='done',stopped:n?.st==='stop'})}}
