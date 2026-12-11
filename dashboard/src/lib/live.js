@@ -89,5 +89,5 @@ export function build(db,now,o={}){
     t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:liveMode,
     h:liveH,f:liveF,d:liveD,rpm:(last?last.rpm:null)??num(dev.rpm)??0,
     ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>45,age,sT,sR,
-    lastW:null/* realtime weight dimatikan: num(dev.weight_g)??(last?last.w:null) */,lastM:nm(dev.moisture_pct,0,100)??(last?last.m:null),soilMv:(last?last.soilMv:null)??num(dev.soil_mv),liveRaw:monRaw,hasLive:Object.keys(monRaw).length>0,pred,log,err:o.err||null,logout:o.logout}
+    lastW:null/* realtime weight dimatikan: num(dev.weight_g)??(last?last.w:null) */,lastM:nm(dev.moisture_pct,0,100)??(last?last.m:null),soilMv:(last?last.soilMv:null)??num(dev.soil_mv),liveRaw:monRaw,hasLive:Object.keys(monRaw).length>0,pred,log,err:o.err||null,logout:o.logout,ro:Boolean(o.ro)}
 }

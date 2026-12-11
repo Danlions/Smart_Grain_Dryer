@@ -5,14 +5,21 @@ export const configured=Boolean(KEY&&DB)
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch{}}}
 let tok=null,exp=0
 export const hasSession=()=>Boolean(tok||ss.get('rt'))
-export const signOut=()=>{tok=null;exp=0;ss.set('rt',null)}
+export const isGuest=()=>ss.get('guest')==='1'
+export const signOut=()=>{tok=null;exp=0;ss.set('rt',null);ss.set('guest',null)}
 const keep=(id,rt,sec)=>{tok=id;exp=Date.now()+(Number(sec)-60)*1000;ss.set('rt',rt)}
 async function post(url,body,form){
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?new URLSearchParams(body):JSON.stringify(body)})
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error?.message||'HTTP '+r.status);return j}
 export async function signIn(email,password){
   const j=await post(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`,{email,password,returnSecureToken:true})
-  keep(j.idToken,j.refreshToken,j.expiresIn)}
+  ss.set('guest',null);keep(j.idToken,j.refreshToken,j.expiresIn)}
+export async function signInGuest(){
+  if(E.VITE_FIREBASE_GUEST_EMAIL&&E.VITE_FIREBASE_GUEST_PASSWORD){
+    const j=await post(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`,{email:E.VITE_FIREBASE_GUEST_EMAIL,password:E.VITE_FIREBASE_GUEST_PASSWORD,returnSecureToken:true})
+    ss.set('guest','1');keep(j.idToken,j.refreshToken,j.expiresIn);return}
+  const j=await post(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${KEY}`,{returnSecureToken:true})
+  ss.set('guest','1');keep(j.idToken,j.refreshToken,j.expiresIn)}
 async function ensure(){
   if(tok&&Date.now()<exp)return
   const rt=ss.get('rt');if(!rt)throw new Error('AUTH')

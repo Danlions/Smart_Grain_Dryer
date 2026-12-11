@@ -6,10 +6,10 @@ import {pad,targetW} from './sim'
 import {MAXGAP,nextOf,weighOn} from './weigh'
 export const DEV='esp32_1'
 const HEAD={h:'heater',f:'fan',d:'motor'}
-export function createLive({onAuth,onChange}){
+export function createLive({onAuth,onChange,readOnly=false}){
   const d={readings:{},monReadings:{},fin:{},loaded:false,err:null}
-  let S=build({},Date.now()/1000,{loaded:false}),busy=false,timer=null,dead=false
-  const rebuild=()=>{S=build(d,Date.now()/1000,{loaded:d.loaded,err:d.err,logout:onAuth});if(!dead&&onChange)onChange()}
+  let S=build({},Date.now()/1000,{loaded:false,ro:readOnly}),busy=false,timer=null,dead=false
+  const rebuild=()=>{S=build(d,Date.now()/1000,{loaded:d.loaded,err:d.err,logout:onAuth,ro:readOnly});if(!dead&&onChange)onChange()}
   const fail=e=>{if(e.message==='AUTH'){dead=true;clearInterval(timer);onAuth&&onAuth()}else d.err=e.message==='DENIED'?'denied':'net'}
   async function load(){
     if(busy)return;busy=true
@@ -46,6 +46,7 @@ export function createLive({onAuth,onChange}){
   }
   const ev=(id,type,now,extra={})=>fb.put(`events/${id}/${now}_${Math.random().toString(36).slice(2,5)}`,{ts:now,type,...extra})
   async function act(type,arg){
+    if(readOnly)return
     const c=S.cur,now=Math.floor(Date.now()/1000),run=c.st==='run'
     try{
       if(type==='mode'){const m=arg==='auto'?'automatic':'manual'
@@ -94,6 +95,11 @@ export function createLive({onAuth,onChange}){
       if(type==='clear_live'){
         delete d.readings.LIVE;delete d.readings.monitor;delete d.readings._raw;d.monReadings={};rebuild()
         await Promise.all([fb.del('readings/LIVE'),fb.del('readings/monitor').catch(()=>{})])
+        d.err=null;return}
+      if(type==='clear_events'){
+        const eid=run?c.id:pickCur(d.sessions,d.active)
+        d.events={};rebuild()
+        await Promise.all([...(eid?[fb.del('events/'+eid).catch(()=>{})]:[]),fb.del('events/LIVE').catch(()=>{})])
         d.err=null;return}
       if(type==='clear'&&!run){
         const ids=Object.keys(d.sessions||{})

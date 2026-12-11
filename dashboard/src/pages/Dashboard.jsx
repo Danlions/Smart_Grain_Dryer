@@ -6,5 +6,5 @@ import Sensors from '../sections/Sensors'
 import EventLog from '../sections/EventLog'
 import Scenarios from '../sections/Scenarios'
 export default function Dashboard({S,act}){
-  return <><div className="g"><SessionBar S={S} act={act}/><Hero S={S}/><Controls S={S} act={act}/><Charts S={S}/><Sensors S={S}/><EventLog S={S} limit={30} scroll/></div>{!S.live&&<Scenarios S={S} act={act}/>}</>
+  return <><div className="g"><SessionBar S={S} act={act}/><Hero S={S}/><Controls S={S} act={act}/><Charts S={S}/><Sensors S={S}/><EventLog S={S} act={act} limit={30} scroll/></div>{!S.live&&<Scenarios S={S} act={act}/>}</>
 }

@@ -12,7 +12,7 @@ import LoginGate from './components/LoginGate'
 import useDryerLive from './hooks/useDryerLive'
 import useDryerSim from './hooks/useDryerSim'
 import useHashRoute from './hooks/useHashRoute'
-import {configured,hasSession,signOut} from './lib/firebase'
+import {configured,hasSession,isGuest,signOut} from './lib/firebase'
 import {LangProvider} from './lib/i18n'
 import {ThemeProvider} from './lib/theme'
 import Dashboard from './pages/Dashboard'
@@ -38,7 +38,7 @@ function Shell({S,act}){
 }
 // reducedMotion="user": jika perangkat memakai "kurangi gerakan", Motion mematikan animasi geser/skala dan menyisakan fade.
 function SimApp({onBack}){const {S,act}=useDryerSim();return <Shell S={onBack?{...S,back:onBack}:S} act={act}/>}
-function LiveApp({onLogout}){const {S,act}=useDryerLive(onLogout);return <Shell S={S} act={act}/>}
+function LiveApp({onLogout}){const {S,act}=useDryerLive(onLogout,isGuest());return <Shell S={S} act={act}/>}
 // Root memilih halaman (login / data langsung / simulasi). Setiap perpindahan, termasuk buka web pertama kali,
 // memutar pemuat dulu (shown = yang tampil, view = tujuan).
 function Root(){

@@ -101,7 +101,7 @@ export default function Weighing({S,act}){
   // Hanya sesi yang berjalan ditampilkan; sesi yang sudah selesai atau dihentikan dibaca di Riwayat.
   if(!c||c.st!=='run')return <Card cls="s12" label={t('wg.t')} delay={.04}><Title icon="weight" tone="var(--gold)">{t('wg.t')}</Title>
     <p className="mut">{c&&c.st!=='none'&&c.st!=='live'?t('wg.ed',{id:c.id}):t('wg.e')}</p></Card>
-  const live=true,{rows}=calc(c),notes=notesOf(c),open=rows.findIndex(r=>r.w==null||r.go==null)
+  const live=!S.ro,{rows}=calc(c),notes=notesOf(c),open=rows.findIndex(r=>r.w==null||r.go==null)
   const who=()=>by.trim()||'-'
   const keyOf=ts=>ts+'_'+Math.random().toString(36).slice(2,5)
   const add=()=>{const ts=nowS();act('weigh',{op:'add',k:String(ts),ts,by:who()})}

@@ -30,7 +30,7 @@ export default function History({S,act}){
   // durasi: sesi berjalan = waktu sejauh ini, sesi lain = lama sampai selesai/dihentikan (menit simulasi)
   const dur=s=>s.st==='run'?S.t:(s.tEnd??0),mnt=s=>{const m=dur(s);return Math.floor(m/60)+t('u.h')+' '+Math.round(m%60)+t('u.m')}
   const stt={run:['ss.run','ok'],done:['ss.done','ok'],stop:['ss.stop','warn']}
-  const cols=[['r.id','',t('r.id')+' / '+t('r.ba')],['r.st','',t('r.st')],['r.du','n',t('r.du')],['ss.m0','n',t('ss.m0')],['ss.w0','n',t('ss.w0')],['ss.wt','n',t('ss.wt')],['r.tr','',t('r.tr')],['r.ex','ac',t('r.ex')]]
+  const cols=[['r.id','',t('r.id')+' / '+t('r.ba')],['r.st','',t('r.st')],['r.du','n',t('r.du')],['ss.m0','n',t('ss.m0')],['ss.w0','n',t('ss.w0')],['ss.wt','n',t('ss.wt')],['r.ex','ac',t('r.ex')]]
   return <div className="g"><Card cls="s12" label={t('r.t')}>
       <div className="sh"><Title icon="table" tone="var(--gold)">{t('r.t')}</Title><div className="ac2"><span className="chip sm">{t(rows.length===1?'r.n1':'r.n',{n:rows.length})}</span><Toggle className="b gold sm" title={t('ex.raw.t')} aria-label={t('ex.raw')} onClick={()=>downloadLiveRaw(S.liveRaw,S.H)}><CsvRawIcon/></Toggle><Toggle className="b sky sm" title={t('ex.wg.t')} aria-label={t('ex.wg')} onClick={()=>downloadWeigh(S.ss)}><CsvWeighIcon/></Toggle><Toggle className="b go sm" title={t('ex.all.t')} aria-label={t('ex.all')} onClick={()=>downloadAll(S.ss)}><CsvAllIcon/></Toggle></div></div>
       <div className="tw"><table className="st"><thead><tr>{cols.map(([k,cl,l])=><th key={k} className={cl}>{l}</th>)}</tr></thead><tbody>
@@ -41,9 +41,8 @@ export default function History({S,act}){
           <td className="n" data-label={t('ss.m0')}><span className="v">{f1(s.m0)}</span><span className="u">%</span></td>
           <td className="n" data-label={t('ss.w0')}><span className="v">{f0(s.w0)}</span><span className="u">g</span></td>
           <td className="n" data-label={t('ss.wt')}><span className="v">{f0(s.wt)}</span><span className="u">g</span></td>
-          <td data-label={t('r.tr')}>{s.trainable===null?<span className="mut" style={{display:'inline'}}>—</span>:<span className={'chip sm '+(s.trainable?'ok':'')}>{t(s.trainable?'tr.y':'tr.n')}</span>}</td>
-          <td className="ac"><div className="ac2"><Toggle className="b stop sm" disabled={s.st==='run'} title={t('del.s')} aria-label={t('del.s')+' '+s.id} onClick={()=>setDelS(s)}><Icon n="trash" className="csv del"/></Toggle><Toggle className="b go sm" title={t('ex')} aria-label={t('ex')+' '+s.id} onClick={()=>download(s)}><CsvIcon/><span className="bl">{t('ex')}</span></Toggle></div></td></motion.tr>)}</tbody></table></div></Card>
+          <td className="ac"><div className="ac2">{!S.ro&&<Toggle className="b stop sm" disabled={s.st==='run'} title={t('del.s')} aria-label={t('del.s')+' '+s.id} onClick={()=>setDelS(s)}><Icon n="trash" className="csv del"/></Toggle>}<Toggle className="b go sm" title={t('ex')} aria-label={t('ex')+' '+s.id} onClick={()=>download(s)}><CsvIcon/><span className="bl">{t('ex')}</span></Toggle></div></td></motion.tr>)}</tbody></table></div></Card>
     <DelDialog s={delS} onClose={()=>setDelS(null)} onConfirm={id=>act&&act('del_session',id)}/>
-    <EventLog S={S} limit={30} cls="s6" scroll/>
+    <EventLog S={S} act={act} limit={30} cls="s6" scroll/>
     <Card cls="s6" label={t('r.db')}><Title icon="db" tone="var(--hum)">{t('r.db')}</Title><pre className="code">{JSON.stringify(db,null,2)}</pre><p className="mut">{t('r.dn')}</p></Card></div>
 }

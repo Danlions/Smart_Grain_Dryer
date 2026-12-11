@@ -4,7 +4,7 @@ import Card from './Card'
 import LangToggle from './LangToggle'
 import Title from './Title'
 import Toggle from './Toggle'
-import {signIn} from '../lib/firebase'
+import {signIn,signInGuest} from '../lib/firebase'
 import {useT} from '../lib/i18n'
 // Database terkunci (hanya akun yang login yang boleh baca/tulis), jadi dashboard meminta login dulu.
 // Kata sandi hanya diketik di sini dan tidak disimpan; yang tersimpan hanya token sesi tab ini.
@@ -13,6 +13,10 @@ export default function LoginGate({onLogin,onSim}){
   const go=async ev=>{ev.preventDefault();setBusy(true);setErr(null)
     try{await signIn(e.trim(),p);onLogin();return}
     catch(x){console.warn('Login gagal:',x.message);setErr({k:x instanceof TypeError?'lg.net':'lg.bad'})}   // kode asli Firebase hanya di konsol (F12), tidak ditampilkan
+    setBusy(false)}
+  const guest=async()=>{setBusy(true);setErr(null)
+    try{await signInGuest();onLogin();return}
+    catch(x){console.warn('Guest login gagal:',x.message);setErr({k:x instanceof TypeError?'lg.net':/ADMIN_ONLY_OPERATION/i.test(x.message)?'lg.anon':'lg.bad'})}
     setBusy(false)}
   return <div className="w">
     {/* Judul dan tombol bahasa sejajar satu baris (aturan .lgh di styles.css) */}
@@ -25,6 +29,6 @@ export default function LoginGate({onLogin,onSim}){
         <label htmlFor="le">{t('lg.e')}</label><input id="le" className={'in'+(err?' er':'')} aria-invalid={Boolean(err)} type="email" autoComplete="username" value={e} onChange={x=>{setE(x.target.value);setErr(null)}} required/>
         <label htmlFor="lp">{t('lg.p')}</label><input id="lp" className={'in'+(err?' er':'')} aria-invalid={Boolean(err)} type="password" autoComplete="current-password" value={p} onChange={x=>{setP(x.target.value);setErr(null)}} required/>
         {err&&<p role="alert" className="er-t">{t(err.k)}</p>}
-        <div className="sc" style={{marginTop:12}}><Toggle type="submit" className="b gold" disabled={busy}>{t('lg.go')}</Toggle><Toggle type="button" className="b sky" onClick={onSim}>{t('lg.sim')}</Toggle></div>
+        <div className="sc" style={{marginTop:12}}><Toggle type="submit" className="b gold" disabled={busy}>{t('lg.go')}</Toggle><Toggle type="button" className="b sky" disabled={busy} onClick={guest}>{t('lg.gst')}</Toggle><Toggle type="button" className="b" disabled={busy} onClick={onSim}>{t('lg.sim')}</Toggle></div>
       </form><p className="mut" style={{marginTop:12}}>{t('lg.sn')}</p></Card></div></div>
 }

@@ -46,7 +46,7 @@ off0:['ESP32 belum mengirim data','The ESP32 has not sent data yet'],'a.bad':['S
 'lg.t':['Masuk ke dashboard','Sign in to the dashboard'],'lg.d':['Gunakan akun dashboard dari Firebase Authentication.','Use the dashboard account from Firebase Authentication.'],
 'lg.e':['Email','Email'],'lg.p':['Kata sandi','Password'],'lg.go':['Masuk','Sign in'],'lg.bad':['Email atau kata sandi salah.','Wrong email or password.'],
 'lg.net':['Tidak bisa terhubung ke Firebase. Periksa koneksi internet.','Cannot reach Firebase. Check your internet connection.'],
-'lg.sim':['Masuk sebagai Guest','Continue as guest'],'lg.sn':['Guest melihat simulasi dengan data buatan, bukan hasil pengukuran.','Guests see a simulation with made-up data, not measurements.'],
+'lg.gst':['Masuk sebagai Guest','Continue as guest'],'lg.sim':['Coba Simulasi','Try Simulation'],'lg.anon':['Aktifkan Anonymous sign-in di Firebase Authentication terlebih dahulu, atau masuk dengan akun.','Enable Anonymous sign-in in Firebase Authentication first, or sign in with an account.'],'lg.sn':['Guest melihat data langsung dari Firebase (hanya lihat). Coba Simulasi memakai data simulasi buatan.','Guest views live Firebase data (read-only). Try Simulation uses simulated data.'],ro:['Guest · Hanya lihat','Guest · View only'],
 bk:['Kembali ke login','Back to login'],'ld.lg':['Menyiapkan halaman login…','Preparing the sign-in page…'],'ld.in':['Masuk ke dashboard…','Signing in…'],'ld.out':['Keluar…','Signing out…'],
 'ld.sim':['Menyiapkan simulasi…','Preparing the simulation…'],'ld.live':['Memuat data langsung…','Loading live data…'],
 'd.ma':['Dibaca otomatis dari sensor kadar air. Bisa diubah bila perlu.','Read automatically from the moisture sensor. You can change it if needed.'],
