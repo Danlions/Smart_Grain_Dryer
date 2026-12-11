@@ -14,9 +14,9 @@ export default function SessionBar({S,act}){
   const isLive=c?.st==='live',noSession=!c||c.st==='none'||isLive,nx=noSession?null:nextOf(c),fin=c?.st==='run'&&nx?.k==='done'
   const paused=!S.active?[...S.ss].reverse().find(s=>s.st==='stop')||null:null
   const hasLive=Boolean(S.hasLive||(!S.active&&S.H.length>0)),hasSess=Boolean(S.ss.length>0||S.log.length>0)
-  const st=isLive?['ss.live','ok']:noSession?['ss.none','']:{run:['ss.run','ok'],done:['ss.done','ok'],stop:['ss.stop','warn']}[c.st]||['ss.none','']
-  return <><Card cls="s12" label={t('ss.t',{id:c?.id&&c.st!=='none'?c.id:'—'})}>
-    <div className="sb"><div><Title icon="layers" tone="var(--grn)" style={{margin:0}}>{t('ss.t',{id:c?.id&&c.st!=='none'?c.id:'—'})} <span className={'chip '+st[1]}>{t(st[0])}</span></Title><p className="mut">{isLive?t('ss.live.d'):noSession?t('ss.nb'):t('ss.b',{b:c.batch})}</p></div>
+  const st=noSession?['ss.none','']:{run:['ss.run','ok'],done:['ss.done','ok'],stop:['ss.stop','warn']}[c.st]||['ss.none','']
+  return <><Card cls="s12" label={t('ss.t',{id:noSession?'—':c.id})}>
+    <div className="sb"><div><Title icon="layers" tone="var(--grn)" style={{margin:0}}>{t('ss.t',{id:noSession?'—':c.id})} <span className={'chip '+st[1]}>{t(st[0])}</span></Title><p className="mut">{noSession?t('ss.nb'):t('ss.b',{b:c.batch})}</p></div>
       {!noSession&&<div className="stats"><div><span className="mut">{t('ss.m0')}</span><b>{f1(c.m0)}%</b></div><div><span className="mut">{t('ss.w0')}</span><b>{f0(c.w0)} g</b></div><div><span className="mut">{t('ss.wt')}</span><b>{f0(c.wt)} g</b></div></div>}
       <div className="sc" style={{alignItems:'center'}}>
         {!noSession&&S.active&&<Toggle className="b gold" onClick={()=>setStopMode('pause')}>{t('ss.end')}</Toggle>}
