@@ -774,6 +774,8 @@ unsigned long nomorTerkirim = 0;
 String        sidAktif;
 bool          overheatTerkirim = false;
 int           hitungSelesai = 0;
+unsigned long finishSince = 0;
+const unsigned long FINISH_DELAY_SEC = 300;   // tunggu 5 menit setelah <= 14% agar kadar air merata
 
 void cloudCycle() {
   time_t now = time(nullptr);
@@ -787,18 +789,21 @@ void cloudCycle() {
 
   bool  run = false;
   float target = 0;
+  float targetM = 14.0f;
   if (sid.length()) {
     if (!fbOK(fbRequest("GET", "sessions/" + sid, "", &out), "sessions")) return;
     JsonDocument m;
     deserializeJson(m, out);
-    run    = m["status"] == "run";
-    target = m["target_weight_g"] | 0.0f;
+    run     = m["status"] == "run";
+    target  = m["target_weight_g"] | 0.0f;
+    targetM = m["target_moisture_pct"] | 14.0f;
   }
   if (sid != sidAktif) {
     sidAktif = sid;
     nomorTerkirim = 0;
     overheatTerkirim = false;
     hitungSelesai = 0;
+    finishSince = 0;
   }
   sesiAktif = run;
 
@@ -871,16 +876,25 @@ void cloudCycle() {
     }
     overheatTerkirim = s.overheat;
 
-    // Berat target tercapai (3 pembacaan berturut-turut agar tidak terkecoh noise)
-    if (run && s.hx && target > 0 && d.berat > 1 && d.berat <= target) hitungSelesai++;
-    else hitungSelesai = 0;
-    if (hitungSelesai >= 3) {
+    // Kadar air menyentuh target (<= 14%, minimal 3 pembacaan berturut-turut) + delay pemerataan 5 menit sebelum selesai otomatis
+    if (run && d.soilValid && d.soilPersen <= targetM) {
+      hitungSelesai++;
+      if (hitungSelesai >= 3 && finishSince == 0) finishSince = (unsigned long)now;
+    } else {
+      hitungSelesai = 0;
+      finishSince = 0;
+    }
+    if (run && finishSince > 0 && ((unsigned long)now - finishSince) >= FINISH_DELAY_SEC) {
       fbRequest("PUT", "events/" + sid + "/" + String((long)now) + "_dn",
                 String("{\"ts\":") + String((long)now) + ",\"type\":\"done\"}", nullptr);
       fbRequest("PUT", "sessions/" + sid + "/end_time", String((long)now), nullptr);
       fbRequest("PUT", "sessions/" + sid + "/status", "\"done\"", nullptr);
-      Serial.println("[cloud] Berat target tercapai. Sesi ditandai selesai.");
+      fbRequest("DELETE", "active_session", "", nullptr);
+      fbRequest("PATCH", String("commands/") + DEVICE_ID,
+                String("{\"heater\":false,\"fan\":false,\"motor\":false,\"ts\":") + String((long)now) + "}", nullptr);
+      Serial.println("[cloud] Kadar air target 14% tercapai & merata. Sesi ditandai selesai.");
       sesiAktif = false;
+      finishSince = 0;
     }
   }
 

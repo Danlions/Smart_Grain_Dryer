@@ -2,12 +2,13 @@
 // Terpisah dari React agar bisa diuji; hooks/useDryerLive.js hanya membungkusnya.
 import * as fb from './firebase'
 import {build,pickCur,sessionIds} from './live'
-import {pad,targetW} from './sim'
+import {TG,pad,targetW} from './sim'
 import {MAXGAP,nextOf,weighOn} from './weigh'
 export const DEV='esp32_1'
 const HEAD={h:'heater',f:'fan',d:'motor'}
+const FINISH_HOLD_SEC=300
 export function createLive({onAuth,onChange,readOnly=false}){
-  const d={readings:{},monReadings:{},fin:{},loaded:false,err:null}
+  const d={readings:{},monReadings:{},fin:{},loaded:false,err:null,finishSince:null,finishSid:null}
   let S=build({},Date.now()/1000,{loaded:false,ro:readOnly}),busy=false,timer=null,dead=false
   const rebuild=()=>{S=build(d,Date.now()/1000,{loaded:d.loaded,err:d.err,logout:onAuth,ro:readOnly});if(!dead&&onChange)onChange()}
   const fail=e=>{if(e.message==='AUTH'){dead=true;clearInterval(timer);onAuth&&onAuth()}else d.err=e.message==='DENIED'?'denied':'net'}
@@ -42,6 +43,17 @@ export function createLive({onAuth,onChange,readOnly=false}){
       d.preds=cur?(await fb.get('predictions/'+cur,fb.q$key('&limitToLast=1')))||{}:{}
       d.events=cur?(await fb.get('events/'+cur,fb.q$key('&limitToLast=30')))||{}:{}
       d.loaded=true;d.err=null
+      const now=Math.floor(Date.now()/1000),snap=build(d,now,{loaded:true,err:null,logout:onAuth,ro:readOnly})
+      if(snap.active&&snap.M>0&&snap.M<=TG){
+        if(d.finishSid!==snap.cur.id){d.finishSid=snap.cur.id;d.finishSince=now}
+        else if(d.finishSince==null)d.finishSince=now
+        if(!readOnly&&(now-d.finishSince)>=FINISH_HOLD_SEC){
+          const sid=snap.cur.id
+          d.sessions[sid]={...d.sessions[sid],status:'done',end_time:now,next_weigh_at:null}
+          d.active=null;d.finishSince=null;d.finishSid=null
+          await Promise.all([fb.patch('sessions/'+sid,{status:'done',end_time:now,next_weigh_at:null}),fb.del('active_session'),fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(sid,'done',now)])
+        }
+      }else{d.finishSince=null;d.finishSid=snap.active?snap.cur.id:null}
     }catch(e){fail(e)}finally{busy=false;rebuild()}
   }
   const ev=(id,type,now,extra={})=>fb.put(`events/${id}/${now}_${Math.random().toString(36).slice(2,5)}`,{ts:now,type,...extra})

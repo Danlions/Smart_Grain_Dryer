@@ -85,7 +85,8 @@ export function build(db,now,o={}){
   const liveH=useCmd&&cmd.heater!=null?Boolean(cmd.heater):(last?last.hOn:Boolean(dev.heater_on))
   const liveF=useCmd&&cmd.fan!=null?Boolean(cmd.fan):(last?last.fOn:Boolean(dev.fan_on))
   const liveD=useCmd&&cmd.motor!=null?Boolean(cmd.motor):(last?last.dOn:Boolean(dev.motor_on))
-  return{live:true,ss,cur:c,H,active:run,done:false,stopped:false,
+  const finishIn=run&&db.finishSince!=null&&liveM>0&&liveM<=TG?Math.max(0,300-Math.max(0,Math.round(now-db.finishSince))):null
+  return{live:true,ss,cur:c,H,active:run,done:false,stopped:false,finishIn,
     t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:liveMode,
     h:liveH,f:liveF,d:liveD,rpm:(last?last.rpm:null)??num(dev.rpm)??0,
     ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>45,age,sT,sR,

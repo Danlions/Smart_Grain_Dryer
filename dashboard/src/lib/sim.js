@@ -26,6 +26,7 @@ export function alertOf(S){
   if(S.bad2&&S.active&&!S.live)return{lv:'warn',k:'a.bad2'}
   if(S.stopped)return{lv:'warn',k:'a.stop'}
   if(S.done)return{lv:'ok',k:'a.done'}
+  if(S.active&&S.finishIn!=null)return{lv:'ok',k:'a.finWait',p:{m:Math.floor(S.finishIn/60),s:S.finishIn%60}}
   return{lv:'',k:'a.none'}
 }
 function log(S,k,p={}){S.log.unshift({id:S.n++,t:hm(S.t),k,p});S.log=S.log.slice(0,30)}
@@ -37,8 +38,10 @@ export function step(S){
   if(S.T>=LIM&&S.h){S.h=false;S.ov=true;log(S,'l.cut',{T:S.T})}
   if(S.ov&&S.T<55){S.ov=false;if(S.mode==='auto'){S.h=true;log(S,'l.safe')}}
   S.M=Me+(S.M-Me)*Math.exp(-kr(S));S.t++
-  const fin=weight(S)<=S.cur.wt   // sesi selesai saat berat mencapai berat target
-  if(fin){S.M=TG;S.done=true;log(S,'l.tg')}
+  const reached=S.M<=TG
+  if(reached){S.hold=(S.hold||0)+1;S.finishIn=Math.max(0,(5-S.hold)*60)}else{S.hold=0;S.finishIn=null}
+  const fin=reached&&S.hold>=5   // sesi selesai setelah kadar air <= 14% bertahan 5 menit agar merata
+  if(fin){S.M=TG;S.done=true;S.finishIn=null;log(S,'l.tg')}
   if(S.t%3===0||fin){const s=sensors(S);S.H.push({t:S.t,T:s.T,R:s.R,h:(s.R[0]+s.R[1]+s.R[2])/3,w:weight(S),m:S.M})}
   if(fin)end(S,'done')
 }
