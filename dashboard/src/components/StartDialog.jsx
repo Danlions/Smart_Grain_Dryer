@@ -8,7 +8,7 @@ import {pad,targetW} from '../lib/sim'
 export default function StartDialog({open,onClose,onStart,n,w:wl,m:ml}){
   const t=useT(),ref=useRef(),[b,setB]=useState(''),[m,setM]=useState(''),[w,setW]=useState(()=>wl??1400+Math.round(Math.random()*60))
   useModal(ref,open,()=>{setB('B'+pad(n+1));setM(ml!=null?String(Math.round(ml*10)/10):'');setW(wl===undefined?1400+Math.round(Math.random()*60):wl==null?'':Math.round(wl))})
-  const mv=parseFloat(String(m).replace(',','.')),wv=parseFloat(String(w).replace(',','.')),badM=m!==''&&!(mv>=10&&mv<=30),ok=mv>=10&&mv<=30&&b.trim()&&wv>0
+  const mv=parseFloat(String(m).replace(',','.')),wv=parseFloat(String(w).replace(',','.')),badM=m!==''&&!(mv>=10&&mv<=35),ok=mv>=10&&mv<=35&&b.trim()&&wv>0
   return <dialog ref={ref} className="dlg" onCancel={e=>{e.preventDefault();onClose()}} onClose={onClose} onClick={e=>e.target===ref.current&&onClose()}>
     <form onSubmit={e=>{e.preventDefault();if(ok){onStart({batch:b.trim(),m0:mv,w0:wv});onClose()}}}>
       <div className="dh"><span className="ib" style={{'--tn':'var(--grn)'}}><Icon n="layers"/></span><h2>{t('d.t')}</h2></div>

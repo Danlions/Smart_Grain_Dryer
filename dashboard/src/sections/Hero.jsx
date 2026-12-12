@@ -30,7 +30,7 @@ export default function Hero({S}){
   const xm=Math.max(S.t,ok&&r?S.t+r:S.t*1.4,0)
   const soilPts=S.live?S.H.filter(p=>p.soilMv!=null):[],hasSoil=soilPts.length>0
   const sMin=hasSoil?Math.min(...soilPts.map(p=>p.soilMv)):0,sMax=hasSoil?Math.max(...soilPts.map(p=>p.soilMv)):0
-  const my0=hasSoil?Math.max(0,Math.floor(sMin/100)*100-100):10,my1=hasSoil?Math.max(my0+200,Math.ceil(sMax/100)*100):Math.max(30,Math.ceil(S.m0/5)*5)
+  const my0=hasSoil?Math.max(0,Math.floor(sMin/100)*100-100):10,my1=hasSoil?Math.max(my0+200,Math.ceil(sMax/100)*100):Math.max(35,Math.ceil(S.m0/5)*5)
   return <Card cls="s8" label={t('h.rem')}>
     <div className="hero"><Eta r={r} ok={ok} done={S.done} active={S.active} sig={''+S.h+S.f+S.d}/>
       <div className="stats"><div><span className="mut">{t('mo')}</span><b>{S.live&&S.H.length===0&&S.lastM==null?'—':f1(S.M)+'%'}</b><span className="mut">{t('tg')}</span></div>
