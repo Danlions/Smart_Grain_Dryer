@@ -669,6 +669,7 @@ bool          ntpMulai   = false;
 volatile bool sesiAktif = false;   // sesi berstatus "run"
 volatile bool cmdManual = false;
 volatile bool cmdHeater = true, cmdFan = true, cmdMotor = true;
+volatile bool pemerataan = false;
 bool overheat = false;             // terkunci sampai suhu < SUHU_AMAN
 bool aktHeater = false, aktFan = false, aktMotor = false;
 
@@ -692,7 +693,7 @@ void tulisRelay(int pin, bool on) {
 void terapkanAktuator() {
   bool run = sesiAktif;
   bool man = cmdManual;
-  aktHeater = run && (man ? cmdHeater : true) && !overheat && data.jumlahOK > 0;
+  aktHeater = run && (man ? cmdHeater : true) && !overheat && !pemerataan && data.jumlahOK > 0;
   aktFan    = run && (man ? cmdFan    : true);
   aktMotor  = run && (man ? cmdMotor  : true);
   tulisRelay(RELAY_HEATER, aktHeater);
@@ -775,7 +776,7 @@ String        sidAktif;
 bool          overheatTerkirim = false;
 int           hitungSelesai = 0;
 unsigned long finishSince = 0;
-const unsigned long FINISH_DELAY_SEC = 300;   // tunggu 5 menit setelah <= 14% agar kadar air merata
+const unsigned long FINISH_DELAY_SEC = 120;   // tunggu 2 menit setelah <= 14% agar kadar air merata (heater dimatikan)
 
 void cloudCycle() {
   time_t now = time(nullptr);
@@ -804,6 +805,7 @@ void cloudCycle() {
     overheatTerkirim = false;
     hitungSelesai = 0;
     finishSince = 0;
+    pemerataan = false;
   }
   sesiAktif = run;
 
@@ -876,13 +878,15 @@ void cloudCycle() {
     }
     overheatTerkirim = s.overheat;
 
-    // Kadar air menyentuh target (<= 14%, minimal 3 pembacaan berturut-turut) + delay pemerataan 5 menit sebelum selesai otomatis
+    // Kadar air menyentuh target (<= 14%, minimal 3 pembacaan berturut-turut) + delay pemerataan 2 menit (heater off, nyala lagi bila naik > 14%)
     if (run && d.soilValid && d.soilPersen <= targetM) {
       hitungSelesai++;
       if (hitungSelesai >= 3 && finishSince == 0) finishSince = (unsigned long)now;
+      pemerataan = (finishSince > 0);
     } else {
       hitungSelesai = 0;
       finishSince = 0;
+      pemerataan = false;
     }
     if (run && finishSince > 0 && ((unsigned long)now - finishSince) >= FINISH_DELAY_SEC) {
       fbRequest("PUT", "events/" + sid + "/" + String((long)now) + "_dn",
@@ -895,6 +899,7 @@ void cloudCycle() {
       Serial.println("[cloud] Kadar air target 14% tercapai & merata. Sesi ditandai selesai.");
       sesiAktif = false;
       finishSince = 0;
+      pemerataan = false;
     }
   }
 
