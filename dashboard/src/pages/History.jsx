@@ -27,8 +27,8 @@ export default function History({S,act}){
   const t=useT(),c=S.active?S.cur:S.ss[S.ss.length-1]||null,rows=[...S.ss].reverse(),[delS,setDelS]=useState(null)
   const ts=x=>x?Math.floor(x.getTime()/1000):null   // epoch detik, sama dengan skema database
   const db=c?{active_session:S.active?c.id:null,['sessions/'+c.id]:{status:c.st,batch_id:c.batch,initial_weight_g:c.w0,initial_moisture_pct:c.m0,target_moisture_pct:14,target_weight_g:Math.round(c.wt),mode:c.mode==='manual'?'manual':'automatic',start_time:ts(c.start),end_time:ts(c.end)}}:{active_session:null}
-  // durasi: sesi berjalan = waktu sejauh ini, sesi lain = lama sampai selesai/dihentikan (menit simulasi)
-  const dur=s=>s.st==='run'?S.t:(s.tEnd??0),mnt=s=>{const m=dur(s);return Math.floor(m/60)+t('u.h')+' '+Math.round(m%60)+t('u.m')}
+  // durasi: sesi berjalan = waktu sejauh ini, sesi lain = lama sampai selesai/dihentikan (detail sampai menit)
+  const dur=s=>Math.max(0,Math.round(s.st==='run'?S.t:(s.tEnd??0))),mnt=m=>{const h=Math.floor(m/60),n=m%60;return h?<><span className="v">{h}</span><span className="u">{t('u.h')}</span> <span className="v">{n}</span><span className="u">{t('u.m')}</span></>:<><span className="v">{n}</span><span className="u">{t('u.m')}</span></>}
   const stt={run:['ss.run','ok'],done:['ss.done','ok'],stop:['ss.stop','warn']}
   const cols=[['r.id','',t('r.id')+' / '+t('r.ba')],['r.st','',t('r.st')],['r.du','n',t('r.du')],['ss.m0','n',t('ss.m0')],['ss.w0','n',t('ss.w0')],['ss.wt','n',t('ss.wt')],['r.ex','ac',t('r.ex')]]
   return <div className="g"><Card cls="s12" label={t('r.t')}>
@@ -37,7 +37,7 @@ export default function History({S,act}){
         {rows.map((s,i)=><motion.tr key={s.id} className={s.st==='run'?'now':''} initial={{opacity:0,y:10}} animate={{opacity:1,y:0}} transition={{duration:.3,delay:Math.min(i,8)*.05,ease:'easeOut'}}>
           <td className="id"><span className="sid">{s.id}</span><span className="mut">{t('ss.b',{b:s.batch})}</span></td>
           <td data-label={t('r.st')}><span className={'chip sm '+stt[s.st][1]}><i className={'dot'+(s.st==='run'?' pulse':'')}/>{t(stt[s.st][0])}</span></td>
-          <td className="n" data-label={t('r.du')} title={mnt(s)}><span className="v">{f1(dur(s)/60)}</span><span className="u">{t('u.hr')}</span></td>
+          <td className="n" data-label={t('r.du')}>{mnt(dur(s))}</td>
           <td className="n" data-label={t('ss.m0')}><span className="v">{f1(s.m0)}</span><span className="u">%</span></td>
           <td className="n" data-label={t('ss.w0')}><span className="v">{f0(s.w0)}</span><span className="u">g</span></td>
           <td className="n" data-label={t('ss.wt')}><span className="v">{f0(s.wt)}</span><span className="u">g</span></td>
