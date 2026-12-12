@@ -140,7 +140,7 @@ const uint16_t C_GAGAL  = ILI9341_RED;
 
 // ---------------- SENSOR GABAH ----------------
 const int PIN_SOIL        = 5;     // ADC1_CH4
-const int JUMLAH_SAMPEL   = 50;
+const int JUMLAH_SAMPEL   = 25;
 
 // Kalibrasi terhadap moisture meter (suhu referensi ~27 C, 3 titik piecewise linear).
 const float KAL_MV_30 = 1924.0f, KAL_KA_30 = 30.0f;   // batas basah 30 %
@@ -305,7 +305,7 @@ int bacaMilivolt() {
   int s[JUMLAH_SAMPEL];
   for (int i = 0; i < JUMLAH_SAMPEL; i++) {
     s[i] = analogReadMilliVolts(PIN_SOIL);
-    delay(10);
+    delay(4);
   }
   for (int i = 1; i < JUMLAH_SAMPEL; i++) {          // insertion sort
     int v = s[i], j = i - 1;
@@ -379,6 +379,7 @@ void aktifkanBus(int i) {
   if (sht[i].bus != &Wire1 || sensorAktifWire1 == i) return;
   if (sensorAktifWire1 != -1) Wire1.end();
   Wire1.begin(sht[i].sda, sht[i].scl, 100000);
+  Wire1.setTimeOut(50);
   sensorAktifWire1 = i;
 }
 
@@ -1954,6 +1955,7 @@ void setup() {
 
   // SHT31
   Wire.begin(sht[0].sda, sht[0].scl, 100000);
+  Wire.setTimeOut(50);
   cekSensorSHT();
 
   // Load cell
