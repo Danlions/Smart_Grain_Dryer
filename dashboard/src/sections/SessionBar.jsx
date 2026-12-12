@@ -21,12 +21,12 @@ export default function SessionBar({S,act}){
       {!S.ro&&<div className="sc" style={{alignItems:'center'}}>
         {!noSession&&S.active&&<Toggle className="b gold" onClick={()=>setStopMode('pause')}>{t('ss.end')}</Toggle>}
         {!S.active&&paused&&<><Toggle className="b go" onClick={()=>act('resume',paused.id)}>{t('ss.res')}</Toggle><Toggle className="b stop" onClick={()=>act('stop_paused',paused.id)}>{t('ss.stp')}</Toggle></>}
-        {!S.active&&(hasLive||hasSess)&&<Toggle className="b stop" title={t('ss.clrh')} onClick={()=>setClrDlg(true)}><Icon n="trash" className="ic"/>{t('ss.clr')}</Toggle>}
+        {!S.active&&!paused&&(hasLive||hasSess)&&<Toggle className="b stop" title={t('ss.clrh')} onClick={()=>setClrDlg(true)}><Icon n="trash" className="ic"/>{t('ss.clr')}</Toggle>}
         {S.active
           ?<Toggle className="b go" onClick={()=>setStopMode('finish')}>{t('ss.finNow')}</Toggle>
           :<Toggle className={'b '+(paused?'sky':'go')} onClick={()=>setDlg(true)}>{t('ss.new')}</Toggle>}</div>}</div>
     {!noSession&&S.active&&<p className="mut" style={{marginTop:8}}>{t('ss.hint')}</p>}</Card>
     {!noSession&&<StopDialog open={Boolean(stopMode)&&S.active} S={S} done={stopMode==='finish'} m={fin?nx.m:null} onClose={()=>setStopMode(null)} onPause={()=>act('pause')} onStop={()=>act('stop',{done:stopMode==='finish'})}/>}
-    <ClearDialog open={clrDlg&&!S.active} onClose={()=>setClrDlg(false)} onClearLive={()=>act('clear_live')} onClearAll={()=>act('clear')} hasLive={hasLive} hasSess={hasSess}/>
+    <ClearDialog open={clrDlg&&!S.active&&!paused} onClose={()=>setClrDlg(false)} onClearLive={()=>act('clear_live')} onClearAll={()=>act('clear')} hasLive={hasLive} hasSess={hasSess}/>
     <StartDialog open={dlg} n={S.ss.length} w={S.live?S.lastW:undefined} m={S.live?S.lastM:S.simM} onClose={()=>setDlg(false)} onStart={a=>act('start',a)}/></>
 }
