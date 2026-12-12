@@ -10,15 +10,20 @@ function playChime(){
     if(!audioCtx)audioCtx=new Ctx()
     if(audioCtx.state==='suspended')audioCtx.resume()
     const t0=audioCtx.currentTime
-    ;[587.33,880,1174.66].forEach((freq,i)=>{
-      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain()
-      osc.type='sine';osc.frequency.setValueAtTime(freq,t0+i*0.14)
-      gain.gain.setValueAtTime(0.0001,t0+i*0.14)
-      gain.gain.exponentialRampToValueAtTime(0.18,t0+i*0.14+0.02)
-      gain.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.14+0.36)
-      osc.connect(gain);gain.connect(audioCtx.destination)
-      osc.start(t0+i*0.14);osc.stop(t0+i*0.14+0.38)
-    })
+    // 6 siklus alarm dua nada (~4 detik total) saat masuk status pemerataan 14%
+    for(let k=0;k<6;k++){
+      const base=t0+k*0.68
+      ;[880,1174.66].forEach((freq,i)=>{
+        const osc=audioCtx.createOscillator(),gain=audioCtx.createGain()
+        const st=base+i*0.24
+        osc.type='triangle';osc.frequency.setValueAtTime(freq,st)
+        gain.gain.setValueAtTime(0.0001,st)
+        gain.gain.exponentialRampToValueAtTime(0.24,st+0.02)
+        gain.gain.exponentialRampToValueAtTime(0.0001,st+0.22)
+        osc.connect(gain);gain.connect(audioCtx.destination)
+        osc.start(st);osc.stop(st+0.24)
+      })
+    }
   }catch{}
 }
 
