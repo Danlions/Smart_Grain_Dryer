@@ -817,16 +817,16 @@ void tulisRelay(int pin, bool on) {
   if (pin >= 0) digitalWrite(pin, (on != RELAY_ACTIVE_LOW) ? HIGH : LOW);
 }
 
-// Heater/fan/motor: auto = semua hidup selama sesi jalan, manual = ikut commands.
+// Heater/fan/motor: auto = semua hidup selama sesi jalan, manual = ikut commands (termasuk saat live session).
 // Pemanas selalu dimatikan bila terlalu panas atau tidak ada SHT31 yang terbaca.
 void terapkanAktuator() {
-  bool run = sesiAktif;
-  bool man = cmdManual;
+  bool aktif = sesiAktif || cmdManual;
+  bool man   = cmdManual;
   // Pemanas mati juga bila Firebase tidak merespons > 30 detik (perintah dashboard tak bisa dipantau)
   bool cloudHidup = (millis() - cloudOkMs) < CLOUD_TIMEOUT_MS;
-  aktHeater = run && (man ? cmdHeater : true) && !overheat && !pemerataan && data.jumlahOK > 0 && cloudHidup;
-  aktFan    = run && (man ? cmdFan    : true);
-  aktMotor  = run && (man ? cmdMotor  : true);
+  aktHeater = aktif && (man ? cmdHeater : true) && !overheat && !pemerataan && data.jumlahOK > 0 && cloudHidup;
+  aktFan    = aktif && (man ? cmdFan    : true);
+  aktMotor  = aktif && (man ? cmdMotor  : true);
   tulisRelay(RELAY_HEATER, aktHeater);
   tulisRelay(RELAY_FAN,    aktFan);
   tulisRelay(RELAY_MOTOR,  aktMotor);
@@ -1011,14 +1011,15 @@ void aktuatorCycle() {
   if (valveLalu != -1 && valve != valveLalu) perintahKatup = valve ? 1 : 2;
   valveLalu = valve;
 
+  cmdManual = c["mode"] == "manual";
   if (run) {
-    cmdManual = c["mode"] == "manual";
     cmdHeater = c["heater"] | true;
-    cmdFan    = c["fan"] | true;
-    cmdMotor  = c["motor"] | true;
+    cmdFan    = c["fan"]    | true;
+    cmdMotor  = c["motor"]  | true;
   } else {
-    cmdManual = false;
-    cmdHeater = cmdFan = cmdMotor = true;
+    cmdHeater = cmdManual && (c["heater"] | false);
+    cmdFan    = cmdManual && (c["fan"]    | false);
+    cmdMotor  = cmdManual && (c["motor"]  | false);
   }
 
   setSid(sid);

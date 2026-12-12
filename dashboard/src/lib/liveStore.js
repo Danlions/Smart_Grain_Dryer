@@ -74,10 +74,11 @@ export function createLive({onAuth,onChange,readOnly=false}){
     const c=S.cur,now=Math.floor(Date.now()/1000),run=c.st==='run'
     try{
       if(type==='mode'){const m=arg==='auto'?'automatic':'manual'
-        d.commands={...(d.commands||{}),mode:m,ts:now}
+        const autoPatch=arg==='auto'?(run?{heater:true,fan:true,motor:true}:{heater:false,fan:false,motor:false}):{}
+        d.commands={...(d.commands||{}),mode:m,...autoPatch,ts:now}
         if(run&&d.sessions?.[c.id])d.sessions[c.id]={...d.sessions[c.id],mode:m}
         rebuild()
-        const ps=[fb.patch('commands/'+DEV,{mode:m,ts:now})]
+        const ps=[fb.patch('commands/'+DEV,{mode:m,...autoPatch,ts:now})]
         if(run)ps.push(fb.patch('sessions/'+c.id,{mode:m}),ev(c.id,'mode_'+arg,now))
         await Promise.all(ps);d.err=null;return}
       if(type==='toggle'&&HEAD[arg]){const on=!S[arg]
@@ -88,21 +89,29 @@ export function createLive({onAuth,onChange,readOnly=false}){
         await Promise.all(ps);d.err=null;return}
       if(type==='start'&&!run){
         const nid='S'+pad(1+Math.max(0,...sessionIds(d.sessions).map(i=>parseInt(i.slice(1),10)||0)))
-        d.fin[nid]=false
-        d.commands={...(d.commands||{}),mode:'automatic',motor:true,session_id:nid,ts:now}
-        await fb.put('sessions/'+nid,{batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:Math.round(targetW(arg.w0,arg.m0)*10)/10,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})})
+        const sessObj={batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:Math.round(targetW(arg.w0,arg.m0)*10)/10,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})}
+        const cmdPatch={mode:'automatic',heater:true,fan:true,motor:true,session_id:nid,ts:now}
+        d.fin[nid]=false;d.sessions={...(d.sessions||{}),[nid]:sessObj};d.active=nid;d.readings[nid]=d.readings[nid]||{}
+        d.commands={...(d.commands||{}),...cmdPatch}
+        rebuild()
+        await fb.put('sessions/'+nid,sessObj)
         await fb.put('active_session',nid)
-        await Promise.all([fb.patch('commands/'+DEV,{mode:'automatic',motor:true,session_id:nid,ts:now}),ev(nid,'session_start',now),ev(nid,'actuator_on',now,{actuator:'motor'})])}
+        await Promise.all([fb.patch('commands/'+DEV,cmdPatch),ev(nid,'session_start',now),ev(nid,'actuator_on',now,{actuator:'motor'})])}
       if(type==='resume'&&!run){
         const rid=arg||pickCur(d.sessions,d.active)
         if(rid&&d.sessions?.[rid]&&d.sessions[rid].status==='stop'){
           const s=d.sessions[rid],m=s.mode==='manual'?'manual':'automatic'
-          d.fin[rid]=false
-          d.commands={...(d.commands||{}),mode:m,motor:true,session_id:rid,ts:now}
+          const cmdPatch={mode:m,...(m==='automatic'?{heater:true,fan:true,motor:true}:{motor:true}),session_id:rid,ts:now}
+          d.fin[rid]=false;d.sessions[rid]={...s,status:'run',end_time:null,next_weigh_at:now+MAXGAP*60};d.active=rid
+          d.commands={...(d.commands||{}),...cmdPatch}
+          rebuild()
           await fb.patch('sessions/'+rid,{status:'run',end_time:null,next_weigh_at:now+MAXGAP*60})
           await fb.put('active_session',rid)
-          await Promise.all([fb.patch('commands/'+DEV,{mode:m,motor:true,session_id:rid,ts:now}),ev(rid,'session_resume',now),ev(rid,'actuator_on',now,{actuator:'motor'})])}}
+          await Promise.all([fb.patch('commands/'+DEV,cmdPatch),ev(rid,'session_resume',now),ev(rid,'actuator_on',now,{actuator:'motor'})])}}
       if(type==='stop'&&run){const ok=Boolean(arg?.done)   // berat timbang sudah di batas berhenti: sesi selesai, dipakai training
+        d.sessions[c.id]={...d.sessions[c.id],status:ok?'done':'stop',end_time:now,next_weigh_at:null};d.active=null
+        d.commands={...(d.commands||{}),heater:false,fan:false,motor:false,ts:now}
+        rebuild()
         await fb.patch('sessions/'+c.id,{status:ok?'done':'stop',end_time:now,next_weigh_at:null});await fb.del('active_session')
         await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,ok?'done':'session_stop',now)])}
       if(type==='weigh'&&d.sessions?.[c.id]){
