@@ -5,7 +5,7 @@ const nm=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi?v:null
 const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null
 const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
 export const NONE=9999   // umur data bila ESP32 belum pernah mengirim apa pun
-const ST={run:'run',done:'done',stop:'stop'}
+const ST={run:'run',pause:'pause',done:'done',stop:'stop'}
 const ACT={heater:'h',fan:'f',motor:'d',valve:'v'}
 export const sessionIds=s=>Object.keys(s||{}).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))
 export const pickCur=(sess,active)=>{const ids=sessionIds(sess);return sess&&active&&sess[active]?active:ids[ids.length-1]||null}
@@ -38,6 +38,7 @@ function eventOf(key,e,c){
   else if(e.type==='overheat'&&num(e.temp_c)!=null){k='l.cut';p={T:e.temp_c}}
   else if((e.type==='actuator_on'||e.type==='actuator_off')&&ACT[e.actuator]){k=e.type==='actuator_on'?'l.on':'l.off';p={a:'act.'+ACT[e.actuator]}}
   else if(e.type==='session_start'){k='l.sess';p={id:c.id,b:c.batch,m:c.m0}}
+  else if(e.type==='session_pause'){k='l.pause';p={id:c.id}}
   else if(e.type==='session_stop'){k='l.stop';p={id:c.id}}
   else if(e.type==='session_resume'){k='l.res';p={id:c.id}}
   return{id:key,ts:ts||0,t,k,p}}

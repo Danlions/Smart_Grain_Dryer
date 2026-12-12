@@ -99,7 +99,7 @@ export function createLive({onAuth,onChange,readOnly=false}){
         await Promise.all([fb.patch('commands/'+DEV,cmdPatch),ev(nid,'session_start',now),ev(nid,'actuator_on',now,{actuator:'motor'})])}
       if(type==='resume'&&!run){
         const rid=arg||pickCur(d.sessions,d.active)
-        if(rid&&d.sessions?.[rid]&&d.sessions[rid].status==='stop'){
+        if(rid&&d.sessions?.[rid]&&d.sessions[rid].status==='pause'){
           const s=d.sessions[rid],m=s.mode==='manual'?'manual':'automatic'
           const cmdPatch={mode:m,...(m==='automatic'?{heater:true,fan:true,motor:true}:{motor:true}),session_id:rid,ts:now}
           d.fin[rid]=false;d.sessions[rid]={...s,status:'run',end_time:null,next_weigh_at:now+MAXGAP*60};d.active=rid
@@ -108,6 +108,16 @@ export function createLive({onAuth,onChange,readOnly=false}){
           await fb.patch('sessions/'+rid,{status:'run',end_time:null,next_weigh_at:now+MAXGAP*60})
           await fb.put('active_session',rid)
           await Promise.all([fb.patch('commands/'+DEV,cmdPatch),ev(rid,'session_resume',now),ev(rid,'actuator_on',now,{actuator:'motor'})])}}
+      if(type==='pause'&&run){
+        d.sessions[c.id]={...d.sessions[c.id],status:'pause',end_time:now,next_weigh_at:null};d.active=null
+        d.commands={...(d.commands||{}),heater:false,fan:false,motor:false,ts:now}
+        rebuild()
+        await fb.patch('sessions/'+c.id,{status:'pause',end_time:now,next_weigh_at:null});await fb.del('active_session')
+        await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,'session_pause',now)])}
+      if(type==='stop_paused'&&!run&&arg&&d.sessions?.[arg]?.status==='pause'){
+        d.sessions[arg]={...d.sessions[arg],status:'stop',end_time:d.sessions[arg].end_time||now,next_weigh_at:null}
+        rebuild()
+        await Promise.all([fb.patch('sessions/'+arg,{status:'stop',end_time:d.sessions[arg].end_time,next_weigh_at:null}),ev(arg,'session_stop',now)])}
       if(type==='stop'&&run){const ok=Boolean(arg?.done)   // berat timbang sudah di batas berhenti: sesi selesai, dipakai training
         d.sessions[c.id]={...d.sessions[c.id],status:ok?'done':'stop',end_time:now,next_weigh_at:null};d.active=null
         d.commands={...(d.commands||{}),heater:false,fan:false,motor:false,ts:now}

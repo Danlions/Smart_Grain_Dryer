@@ -12,20 +12,21 @@ import {nextOf} from '../lib/weigh'
 export default function SessionBar({S,act}){
   const t=useT(),c=S.cur,[dlg,setDlg]=useState(false),[stopMode,setStopMode]=useState(null),[clrDlg,setClrDlg]=useState(false)
   const isLive=c?.st==='live',noSession=!c||c.st==='none'||isLive,nx=noSession?null:nextOf(c),fin=c?.st==='run'&&nx?.k==='done'
-  const paused=!S.active?[...S.ss].reverse().find(s=>s.st==='stop')||null:null
+  const paused=!S.active?[...S.ss].reverse().find(s=>s.st==='pause')||null:null
+  const disp=!noSession?c:paused,hasDisp=Boolean(disp)
   const hasLive=Boolean(S.hasLive||(!S.active&&S.H.length>0)),hasSess=Boolean(S.ss.length>0||S.log.length>0)
-  return <><Card cls="s12" label={t('ss.t',{id:noSession?'—':c.id})}>
-    <div className="sb"><div><Title icon="layers" tone="var(--grn)" style={{margin:0}}>{t('ss.t',{id:noSession?'—':c.id})}</Title><p className="mut">{noSession?t('ss.nb'):t('ss.b',{b:c.batch})}</p></div>
-      {!noSession&&<div className="stats"><div><span className="mut">{t('ss.m0')}</span><b>{f1(c.m0)}%</b></div><div><span className="mut">{t('ss.w0')}</span><b>{f0(c.w0)} g</b></div><div><span className="mut">{t('ss.wt')}</span><b>{f0(c.wt)} g</b></div></div>}
+  return <><Card cls="s12" label={t('ss.t',{id:hasDisp?disp.id:'—'})}>
+    <div className="sb"><div><Title icon="layers" tone="var(--grn)" style={{margin:0}}>{t('ss.t',{id:hasDisp?disp.id:'—'})}</Title><p className="mut">{hasDisp?t('ss.b',{b:disp.batch}):t('ss.nb')}</p></div>
+      {hasDisp&&<div className="stats"><div><span className="mut">{t('ss.m0')}</span><b>{f1(disp.m0)}%</b></div><div><span className="mut">{t('ss.w0')}</span><b>{f0(disp.w0)} g</b></div><div><span className="mut">{t('ss.wt')}</span><b>{f0(disp.wt)} g</b></div></div>}
       {!S.ro&&<div className="sc" style={{alignItems:'center'}}>
         {!noSession&&S.active&&<Toggle className="b gold" onClick={()=>setStopMode('pause')}>{t('ss.end')}</Toggle>}
-        {!S.active&&paused&&<Toggle className="b go" onClick={()=>act('resume',paused.id)}>{t('ss.res',{id:paused.id})}</Toggle>}
+        {!S.active&&paused&&<><Toggle className="b go" onClick={()=>act('resume',paused.id)}>{t('ss.res')}</Toggle><Toggle className="b stop" onClick={()=>act('stop_paused',paused.id)}>{t('ss.stp')}</Toggle></>}
         {!S.active&&(hasLive||hasSess)&&<Toggle className="b stop" title={t('ss.clrh')} onClick={()=>setClrDlg(true)}><Icon n="trash" className="ic"/>{t('ss.clr')}</Toggle>}
         {S.active
           ?<Toggle className="b go" onClick={()=>setStopMode('finish')}>{t('ss.finNow')}</Toggle>
           :<Toggle className={'b '+(paused?'sky':'go')} onClick={()=>setDlg(true)}>{t('ss.new')}</Toggle>}</div>}</div>
     {!noSession&&S.active&&<p className="mut" style={{marginTop:8}}>{t('ss.hint')}</p>}</Card>
-    {!noSession&&<StopDialog open={Boolean(stopMode)&&S.active} S={S} done={stopMode==='finish'} m={fin?nx.m:null} onClose={()=>setStopMode(null)} onStop={()=>act('stop',{done:stopMode==='finish'})}/>}
+    {!noSession&&<StopDialog open={Boolean(stopMode)&&S.active} S={S} done={stopMode==='finish'} m={fin?nx.m:null} onClose={()=>setStopMode(null)} onPause={()=>act('pause')} onStop={()=>act('stop',{done:stopMode==='finish'})}/>}
     <ClearDialog open={clrDlg&&!S.active} onClose={()=>setClrDlg(false)} onClearLive={()=>act('clear_live')} onClearAll={()=>act('clear')} hasLive={hasLive} hasSess={hasSess}/>
     <StartDialog open={dlg} n={S.ss.length} w={S.live?S.lastW:undefined} m={S.live?S.lastM:S.simM} onClose={()=>setDlg(false)} onStart={a=>act('start',a)}/></>
 }
