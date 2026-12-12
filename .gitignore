@@ -1,6 +1,7 @@
 # Dependensi dan hasil build
 node_modules/
 dist/
+.pio/
 __pycache__/
 *.pyc
 

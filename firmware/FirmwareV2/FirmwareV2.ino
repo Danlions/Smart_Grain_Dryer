@@ -1119,14 +1119,13 @@ bool dataCycle() {
       if (d.shtOK[i]) { r[kt] = r1(d.suhu[i]); r[kh] = r1(d.hum[i]); }
       else shtGagal = true;
     }
-    if (s.hx) r["weight_g"] = r1(d.berat);
     r["rpm"]      = r1(d.rpm);
     r["soil_mv"]  = d.soilMV;
     if (d.soilValid) r["soil_pct"] = r1(d.soilPersen);
     r["heater_on"] = s.heater;
     r["fan_on"]    = s.fan;
     r["motor_on"]  = s.motor;
-    r["sensor_status"] = shtGagal ? "SHT_FAIL" : (!s.hx ? "HX_FAIL" : "OK");
+    r["sensor_status"] = shtGagal ? "SHT_FAIL" : "OK";
 
     String body;
     serializeJson(r, body);
@@ -1134,7 +1133,8 @@ bool dataCycle() {
     nomorTerkirim = s.nomor;
     kosongkanRataRata();   // jendela rata-rata berikutnya mulai dari nol
 
-    if (s.hx) ds["weight_g"] = r1(d.berat);
+    // ESP hanya mengirim berat awal (sebelum sesi dimulai); berat selama pengeringan memakai prediksi model ML
+    if (s.hx && !run) ds["weight_g"] = r1(d.berat);
     if (d.soilValid) ds["moisture_pct"] = r1(d.soilPersen);
 
     // Event overheat (sekali per kejadian)
