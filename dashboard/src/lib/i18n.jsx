@@ -18,7 +18,7 @@ mca:['Grafik estimasi kadar air dengan proyeksi dan target 14 persen','Estimated
 'k.m':['Terukur','Measured'],'k.p':['Proyeksi ML','ML projection'],'k.t':['Target 14%','14% target'],'u.h':['j','h'],'u.m':['mnt','min'],'u.hr':['jam','hr'],
 'c.mode':['Mode','Mode'],'c.auto':['Otomatis','Automatic'],'c.man':['Manual','Manual'],'c.ha':['Aktuator (perangkat penggerak) diatur otomatis mengikuti rekomendasi ML.','Actuators (the moving parts) follow the ML recommendation automatically.'],
 'c.hm':['Anda mengatur aktuator sendiri. Batas 60 °C tetap dijaga ESP32.','You control the actuators. The 60 °C limit is still enforced by the ESP32.'],'c.act':['Aktuator','Actuators'],
-'act.h':['Heater','Heater'],'act.f':['Kipas','Fan'],'act.d':['Motor drum','Drum motor'],'on1':['Hidup','On'],'off1':['Mati','Off'],
+'act.h':['Heater','Heater'],'act.f':['Kipas','Fan'],'act.d':['Motor drum','Drum motor'],'act.v':['Servo / Katup','Servo / Valve'],'on1':['Hidup','On'],'off1':['Mati','Off'],'v.on':['Buka','Open'],'v.off':['Tutup','Closed'],
 'c.rec':['Prediksi Berat saat ini','Predicted current weight'],'c.note':['Estimasi berat gabah saat ini dari model ML karena load cell tidak menimbang saat drum berputar.','Current grain weight estimated by the ML model since the load cell does not weigh while the drum rotates.'],
 'g.t':['Suhu (°C)','Temperature (°C)'],'g.lim':['batas 60 °C','60 °C limit'],'g.1':['Sensor 1','Sensor 1'],'g.2':['Sensor 2','Sensor 2'],'g.3':['Sensor 3','Sensor 3'],'g.ta':['Grafik suhu tiga sensor','Three-sensor temperature chart'],
 'g.r':['Kelembapan udara (%)','Air humidity (%)'],'g.rn':['Average','Average'],'g.ra':['Grafik kelembapan','Humidity chart'],

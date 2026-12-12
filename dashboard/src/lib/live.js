@@ -6,7 +6,7 @@ const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null
 const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
 export const NONE=9999   // umur data bila ESP32 belum pernah mengirim apa pun
 const ST={run:'run',done:'done',stop:'stop'}
-const ACT={heater:'h',fan:'f',motor:'d'}
+const ACT={heater:'h',fan:'f',motor:'d',valve:'v'}
 export const sessionIds=s=>Object.keys(s||{}).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))
 export const pickCur=(sess,active)=>{const ids=sessionIds(sess);return sess&&active&&sess[active]?active:ids[ids.length-1]||null}
 
@@ -85,11 +85,12 @@ export function build(db,now,o={}){
   const liveH=useCmd&&cmd.heater!=null?Boolean(cmd.heater):(last?last.hOn:Boolean(dev.heater_on))
   const liveF=useCmd&&cmd.fan!=null?Boolean(cmd.fan):(last?last.fOn:Boolean(dev.fan_on))
   const liveD=useCmd&&cmd.motor!=null?Boolean(cmd.motor):(last?last.dOn:Boolean(dev.motor_on))
+  const liveV=Boolean(cmd.valve)
   const finishUntil=run&&db.finishSince!=null&&liveM>0&&liveM<=TG?db.finishSince+120:null
   const finishIn=finishUntil!=null?Math.max(0,Math.round(finishUntil-now)):null
   return{live:true,ss,cur:c,H,active:run,done:false,stopped:false,finishIn,finishUntil,
     t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:liveMode,
-    h:liveH,f:liveF,d:liveD,rpm:(last?last.rpm:null)??num(dev.rpm)??0,
+    h:liveH,f:liveF,d:liveD,v:liveV,rpm:(last?last.rpm:null)??num(dev.rpm)??0,
     ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>45,age,sT,sR,
     lastW:null/* realtime weight dimatikan: num(dev.weight_g)??(last?last.w:null) */,lastM:nm(dev.moisture_pct,0,100)??(last?last.m:null),soilMv:(last?last.soilMv:null)??num(dev.soil_mv),liveRaw:monRaw,hasLive:Object.keys(monRaw).length>0,pred,log,err:o.err||null,logout:o.logout,ro:Boolean(o.ro)}
 }

@@ -19,13 +19,14 @@ const P={
   drum:<><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 4v5.5M18.9 16l-4.7-2.8M5.1 16l4.7-2.8"/></>,
   trash:<><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></>,
   cube:<><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></>,
-  info:<><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></>
+  info:<><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></>,
+  valve:<><path d="M4 12h4l4-5 4 5h4"/><path d="M12 7v10M8 17h8"/></>
 }
 export default function Icon({n,...p}){
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>{P[n]}</svg>
 }
 // Ikon aktuator: menyala berwarna dan bergerak (kipas/drum berputar, api berkedip) hanya saat aktuatornya hidup.
-const AI={h:['flame','var(--heat)'],f:['fan','var(--s1)'],d:['drum','var(--s2)']}
+const AI={h:['flame','var(--heat)'],f:['fan','var(--s1)'],d:['drum','var(--s2)'],v:['valve','var(--grn)']}
 export function Live({k,on}){return <span className={'ai '+k+(on?' on':'')} style={{'--tn':AI[k][1]}}><Icon n={AI[k][0]}/></span>}
 // Ikon berkas CSV: kertas abu dengan pita hijau bertuliskan CSV (txt=true). Huruf digambar sebagai garis supaya tidak terpengaruh CSS teks svg.
 const C1={page:'#dbe3e8',fold:'#aebcc7',line:'#1fb35f',ear:'#0e6a39',band:'#15874c'}   // berkas depan

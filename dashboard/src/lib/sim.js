@@ -54,12 +54,12 @@ export function step(S){
 function begin(S,{batch,m0,w0,wk}){
   const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wd:w0*(1-m0/100),wt:targetW(w0,m0),st:'run',start:new Date(),t0:Date.now()/1000,end:null,tEnd:null,trainable:null,H:[],weighings:{},notes:{},wk:wk??null}
   S.ss.push(c)
-  Object.assign(S,{cur:c,H:c.H,t:0,M:m0,m0,w0,wd:w0*(1-m0/100),T:30,mode:'auto',h:true,f:true,d:true,ov:false,done:false,stopped:false,active:true})
+  Object.assign(S,{cur:c,H:c.H,t:0,M:m0,m0,w0,wd:w0*(1-m0/100),T:30,mode:'auto',h:true,f:true,d:true,v:false,ov:false,done:false,stopped:false,active:true})
   log(S,'l.sess',{id:c.id,b:batch,m:m0})
 }
 export function create(){
   const S={ss:[],log:[],n:0,off:false,bad:false,bad1:false,bad2:false,age:0,simM:Math.round((24+Math.random()*5)*10)/10,
-    cur:null,active:false,M:0,m0:0,w0:0,wd:0,t:0,T:30,mode:'auto',h:false,f:false,d:false,ov:false,done:false,stopped:false,H:[]}
+    cur:null,active:false,M:0,m0:0,w0:0,wd:0,t:0,T:30,mode:'auto',h:false,f:false,d:false,v:false,ov:false,done:false,stopped:false,H:[]}
   // Tidak memulai sesi otomatis; pengguna harus klik "Mulai sesi baru" terlebih dahulu.
   return S
 }

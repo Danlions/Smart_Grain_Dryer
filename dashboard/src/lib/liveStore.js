@@ -5,7 +5,7 @@ import {build,pickCur,sessionIds} from './live'
 import {TG,pad,targetW} from './sim'
 import {MAXGAP,nextOf,weighOn} from './weigh'
 export const DEV='esp32_1'
-const HEAD={h:'heater',f:'fan',d:'motor'}
+const HEAD={h:'heater',f:'fan',d:'motor',v:'valve'}
 const FINISH_HOLD_SEC=120
 export function createLive({onAuth,onChange,readOnly=false}){
   const d={readings:{},monReadings:{},fin:{},loaded:false,err:null,finishSince:null,finishSid:null,holdCut:false}
