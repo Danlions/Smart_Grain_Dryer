@@ -2,42 +2,18 @@ import {useEffect,useRef,useState} from 'react'
 import {AnimatePresence,motion} from 'motion/react'
 import {alertOf,isStale} from '../lib/sim'
 import {useT} from '../lib/i18n'
-
-let audioCtx=null
-function playChime(){
-  try{
-    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return
-    if(!audioCtx)audioCtx=new Ctx()
-    if(audioCtx.state==='suspended')audioCtx.resume()
-    const t0=audioCtx.currentTime
-    // 6 siklus alarm dua nada (~4 detik total) saat masuk status pemerataan 14%
-    for(let k=0;k<6;k++){
-      const base=t0+k*0.68
-      ;[880,1174.66].forEach((freq,i)=>{
-        const osc=audioCtx.createOscillator(),gain=audioCtx.createGain()
-        const st=base+i*0.24
-        osc.type='triangle';osc.frequency.setValueAtTime(freq,st)
-        gain.gain.setValueAtTime(0.0001,st)
-        gain.gain.exponentialRampToValueAtTime(0.24,st+0.02)
-        gain.gain.exponentialRampToValueAtTime(0.0001,st+0.22)
-        osc.connect(gain);gain.connect(audioCtx.destination)
-        osc.start(st);osc.stop(st+0.24)
-      })
-    }
-  }catch{}
-}
+import {playAlarm,unlockAudio} from '../lib/sound'
 
 // AnimatePresence menahan elemen lama sampai animasi keluarnya selesai, jadi pergantian peringatan terlihat sebagai perubahan.
 export default function AlertBar({S}){
   const t=useT(),raw=alertOf(S),[cleared,setCleared]=useState(null),[now,setNow]=useState(()=>Math.floor(Date.now()/1000)),prevK=useRef(raw.k)
   const counting=Boolean(S.live&&raw.k==='a.finWait'&&S.finishUntil!=null&&!isStale(S))
   useEffect(()=>{
-    const unlock=()=>{try{const Ctx=window.AudioContext||window.webkitAudioContext;if(Ctx&&!audioCtx)audioCtx=new Ctx();if(audioCtx?.state==='suspended')audioCtx.resume()}catch{}}
-    window.addEventListener('pointerdown',unlock,{once:true});window.addEventListener('keydown',unlock,{once:true})
-    return()=>{window.removeEventListener('pointerdown',unlock);window.removeEventListener('keydown',unlock)}
+    window.addEventListener('pointerdown',unlockAudio,{once:true});window.addEventListener('keydown',unlockAudio,{once:true})
+    return()=>{window.removeEventListener('pointerdown',unlockAudio);window.removeEventListener('keydown',unlockAudio)}
   },[])
   useEffect(()=>{
-    if(raw.k==='a.finWait'&&prevK.current!=='a.finWait')playChime()
+    if(raw.k==='a.finWait'&&prevK.current!=='a.finWait')playAlarm()
     prevK.current=raw.k
   },[raw.k])
   useEffect(()=>{

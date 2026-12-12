@@ -1,5 +1,6 @@
 import {motion} from 'motion/react'
 import {useLang} from '../lib/i18n'
+import {playTap} from '../lib/sound'
 // Bendera digambar sebagai SVG (emoji bendera tidak tampil di Windows, hanya huruf "ID"/"GB").
 const FLAG={
   id:<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="12" fill="#e70011"/><rect y="12" width="24" height="12" fill="#fff"/></svg>,
@@ -7,6 +8,6 @@ const FLAG={
 export default function LangToggle(){
   const {pick,setLang,t}=useLang()
   return <div className="nav" role="group" aria-label={t('lang')}>{['id','en'].map((k,i)=>
-    <motion.button key={k} className="lb fl" aria-pressed={pick===k} aria-label={t('lang.'+k)} title={t('lang.'+k)} onClick={()=>setLang(k)} whileTap={{scale:.95}}>
+    <motion.button key={k} className="lb fl" aria-pressed={pick===k} aria-label={t('lang.'+k)} title={t('lang.'+k)} onClick={()=>{playTap();setLang(k)}} whileTap={{scale:.95}}>
       {pick===k&&<motion.span className="ul" layoutId="lang-ul" transition={{type:'spring',stiffness:380,damping:30}}/>}<motion.span style={{display:'flex'}} initial={{scale:0,rotate:-90}} animate={{scale:pick===k?1.08:1,rotate:0}} transition={{type:'spring',stiffness:300,damping:16,delay:.35+i*.1}} whileHover={{scale:1.18,rotate:8}}>{FLAG[k]}</motion.span></motion.button>)}</div>
 }

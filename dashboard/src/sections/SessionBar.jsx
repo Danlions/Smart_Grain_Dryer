@@ -20,11 +20,11 @@ export default function SessionBar({S,act}){
       {hasDisp&&<div className="stats"><div><span className="mut">{t('ss.m0')}</span><b>{f1(disp.m0)}%</b></div><div><span className="mut">{t('ss.w0')}</span><b>{f0(disp.w0)} g</b></div><div><span className="mut">{t('ss.wt')}</span><b>{f0(disp.wt)} g</b></div></div>}
       {!S.ro&&<div className="sc" style={{alignItems:'center'}}>
         {!noSession&&S.active&&<Toggle className="b gold" onClick={()=>setStopMode('pause')}>{t('ss.end')}</Toggle>}
-        {!S.active&&paused&&<><Toggle className="b go" onClick={()=>act('resume',paused.id)}>{t('ss.res')}</Toggle><Toggle className="b stop" onClick={()=>act('stop_paused',paused.id)}>{t('ss.stp')}</Toggle></>}
+        {!S.active&&paused&&<><Toggle className="b go" sound="ok" onClick={()=>act('resume',paused.id)}>{t('ss.res')}</Toggle><Toggle className="b stop" sound="warn" onClick={()=>act('stop_paused',paused.id)}>{t('ss.stp')}</Toggle></>}
         {!S.active&&!paused&&(hasLive||hasSess)&&<Toggle className="b stop" title={t('ss.clrh')} onClick={()=>setClrDlg(true)}><Icon n="trash" className="ic"/>{t('ss.clr')}</Toggle>}
         {S.active
           ?<Toggle className="b go" onClick={()=>setStopMode('finish')}>{t('ss.finNow')}</Toggle>
-          :<Toggle className={'b '+(paused?'sky':'go')} onClick={()=>setDlg(true)}>{t('ss.new')}</Toggle>}</div>}</div>
+          :!paused&&<Toggle className="b go" onClick={()=>setDlg(true)}>{t('ss.new')}</Toggle>}</div>}</div>
     {!noSession&&S.active&&<p className="mut" style={{marginTop:8}}>{t('ss.hint')}</p>}</Card>
     {!noSession&&<StopDialog open={Boolean(stopMode)&&S.active} S={S} done={stopMode==='finish'} m={fin?nx.m:null} onClose={()=>setStopMode(null)} onPause={()=>act('pause')} onStop={()=>act('stop',{done:stopMode==='finish'})}/>}
     <ClearDialog open={clrDlg&&!S.active&&!paused} onClose={()=>setClrDlg(false)} onClearLive={()=>act('clear_live')} onClearAll={()=>act('clear')} hasLive={hasLive} hasSess={hasSess}/>
