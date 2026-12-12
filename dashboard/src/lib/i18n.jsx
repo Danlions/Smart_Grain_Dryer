@@ -3,7 +3,7 @@ import {setLoc} from './format'
 // Kamus: kunci -> [Indonesia, English]. Tanda {x} diganti nilai saat dipakai.
 const D={
 sim:['Simulasi, bukan data pengukuran','Simulation, not measured data'],
-st:['Status: {s}','Status: {s}'],'st.dry':['Mengeringkan','Drying'],'st.done':['Selesai','Finished'],'st.over':['Overheating','Overheating'],'st.hoff':['Heater mati','Heater off'],'st.stop':['Dihentikan','Stopped'],
+st:['Status: {s}','Status: {s}'],'st.dry':['Mengeringkan','Drying'],'st.done':['Selesai','Finished'],'st.over':['Overheating','Overheating'],'st.hoff':['Heater mati','Heater off'],'st.pause':['Dijeda','Paused'],'st.stop':['Dihentikan','Stopped'],
 on:['ESP32 online','ESP32 online'],off:['ESP32 offline','ESP32 offline'],
 'nav.d':['Dasbor','Dashboard'],'nav.m':['Prototype','Prototype'],'nav.h':['Riwayat','History'],'nav.w':['Training','Training'],'ld':['Memuat {p}…','Loading {p}…'],'nav.l':['Halaman','Pages'],lang:['Bahasa','Language'],'lang.id':['Bahasa Indonesia','Bahasa Indonesia'],'lang.en':['English','English'],th:['Tema','Theme'],'th.day':['Mode siang','Day mode'],'th.night':['Mode malam','Night mode'],
 'a.none':['Tidak ada peringatan.','No alerts.'],'a.off':['Koneksi ESP32 terputus. Prediksi dan rekomendasi tidak valid sampai data masuk lagi.','ESP32 connection lost. Prediction and recommendation are invalid until data arrives again.'],
@@ -12,6 +12,7 @@ on:['ESP32 online','ESP32 online'],off:['ESP32 offline','ESP32 offline'],
 'a.done':['Pengeringan selesai. Berat target tercapai, gabah siap dikeluarkan.','Drying finished. Target weight reached, the grain is ready to unload.'],
 'a.finWait':['Kadar air sudah ≤ 14%. Menunggu pemerataan ± {m} mnt {s} dtk sebelum selesai otomatis.','Moisture reached ≤ 14%. Waiting {m}m {s}s for even drying before auto-finish.'],
 'a.stop':['Sesi dihentikan sebelum selesai. Datanya tidak dipakai untuk training.','Session stopped early. Its data is excluded from training.'],
+'a.pause':['Sesi dijeda sementara. Tekan Resume untuk melanjutkan atau Stop untuk menghentikan.','Session is paused. Press Resume to continue or Stop to end it.'],
 'h.calc':['Menghitung ulang…','Recalculating…'],'h.rem':['Prediksi sisa waktu (ML)','Predicted time left (ML)'],inv:['Tidak valid','Invalid'],wait:['menunggu heater','waiting for heater'],mo:['Kadar air','Moisture'],tg:['target 14%','target 14%'],
 wt:['Berat gabah','Grain weight'],w0:['berat awal {w} g','start weight {w} g'],pg:['Progress pengeringan','Drying progress'],mc:['Estimasi kadar air (%)','Estimated moisture (%)'],'mc.mv':['Estimasi kadar air (mV)','Estimated moisture (mV)'],
 mca:['Grafik estimasi kadar air dengan proyeksi dan target 14 persen','Estimated moisture chart with projection and 14 percent target'],

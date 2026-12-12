@@ -47,7 +47,7 @@ export default function AlertBar({S}){
     return()=>clearInterval(id)
   },[counting,S.finishUntil])
   const liveRaw=counting?{...raw,p:{m:Math.floor(Math.max(0,Math.round(S.finishUntil-now))/60),s:Math.max(0,Math.round(S.finishUntil-now))%60}}:raw
-  const key=(S.cur?.id||'')+':'+liveRaw.k,canClear=liveRaw.k==='a.stop'||liveRaw.k==='a.done'
+  const key=(S.cur?.id||'')+':'+liveRaw.k,canClear=liveRaw.k==='a.stop'||liveRaw.k==='a.done'||liveRaw.k==='a.pause'
   const a=canClear&&cleared===key?{lv:'',k:'a.none'}:liveRaw
   return <div style={{margin:'14px 0'}} role="status" aria-live="polite"><AnimatePresence mode="wait" initial={false}>
     <motion.div key={a.lv+a.k} className={'al '+a.lv} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12}}

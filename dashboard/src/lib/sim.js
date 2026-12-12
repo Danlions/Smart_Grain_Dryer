@@ -24,6 +24,7 @@ export function alertOf(S){
   if(S.bad&&S.active&&!S.live)return{lv:'warn',k:'a.bad'}
   if(S.bad1&&S.active&&!S.live)return{lv:'warn',k:'a.bad1'}
   if(S.bad2&&S.active&&!S.live)return{lv:'warn',k:'a.bad2'}
+  if(S.paused)return{lv:'warn',k:'a.pause'}
   if(S.stopped)return{lv:'warn',k:'a.stop'}
   if(S.done)return{lv:'ok',k:'a.done'}
   if(S.active&&S.finishIn!=null)return{lv:'ok',k:'a.finWait',p:{m:Math.floor(S.finishIn/60),s:S.finishIn%60}}
@@ -54,12 +55,12 @@ export function step(S){
 function begin(S,{batch,m0,w0,wk}){
   const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wd:w0*(1-m0/100),wt:targetW(w0,m0),st:'run',start:new Date(),t0:Date.now()/1000,end:null,tEnd:null,trainable:null,H:[],weighings:{},notes:{},wk:wk??null}
   S.ss.push(c)
-  Object.assign(S,{cur:c,H:c.H,t:0,M:m0,m0,w0,wd:w0*(1-m0/100),T:30,mode:'auto',h:true,f:true,d:true,v:false,ov:false,done:false,stopped:false,active:true})
+  Object.assign(S,{cur:c,H:c.H,t:0,M:m0,m0,w0,wd:w0*(1-m0/100),T:30,mode:'auto',h:true,f:true,d:true,v:false,ov:false,done:false,paused:false,stopped:false,active:true})
   log(S,'l.sess',{id:c.id,b:batch,m:m0})
 }
 export function create(){
   const S={ss:[],log:[],n:0,off:false,bad:false,bad1:false,bad2:false,age:0,simM:Math.round((24+Math.random()*5)*10)/10,
-    cur:null,active:false,M:0,m0:0,w0:0,wd:0,t:0,T:30,mode:'auto',h:false,f:false,d:false,v:false,ov:false,done:false,stopped:false,H:[]}
+    cur:null,active:false,M:0,m0:0,w0:0,wd:0,t:0,T:30,mode:'auto',h:false,f:false,d:false,v:false,ov:false,done:false,paused:false,stopped:false,H:[]}
   // Tidak memulai sesi otomatis; pengguna harus klik "Mulai sesi baru" terlebih dahulu.
   return S
 }
@@ -74,16 +75,16 @@ export function act(S,type,arg){
   if(type==='start'&&!S.active)begin(S,arg)
   if(type==='resume'&&!S.active){
     const rc=(arg&&S.ss.find(s=>s.id===arg&&s.st==='pause'))||[...S.ss].reverse().find(s=>s.st==='pause')
-    if(rc){rc.st='run';rc.end=null;rc.tEnd=null;rc.trainable=null;Object.assign(S,{cur:rc,H:rc.H,t:rc.H.length?rc.H[rc.H.length-1].t:S.t,M:rc.H.length?rc.H[rc.H.length-1].m:rc.m0,m0:rc.m0,w0:rc.w0,wd:rc.wd,mode:'auto',h:true,f:true,d:true,ov:false,done:false,stopped:false,active:true});log(S,'l.res',{id:rc.id})}
+    if(rc){rc.st='run';rc.end=null;rc.tEnd=null;rc.trainable=null;Object.assign(S,{cur:rc,H:rc.H,t:rc.H.length?rc.H[rc.H.length-1].t:S.t,M:rc.H.length?rc.H[rc.H.length-1].m:rc.m0,m0:rc.m0,w0:rc.w0,wd:rc.wd,mode:'auto',h:true,f:true,d:true,ov:false,done:false,paused:false,stopped:false,active:true});log(S,'l.res',{id:rc.id})}
   }
-  if(type==='pause'&&S.active){S.stopped=true;S.done=false;end(S,'pause');log(S,'l.pause',{id:S.cur.id})}
-  if(type==='stop_paused'&&!S.active&&arg){const sc=S.ss.find(s=>s.id===arg&&s.st==='pause');if(sc){sc.st='stop';sc.trainable=false;log(S,'l.stop',{id:sc.id})}}
-  if(type==='stop'&&S.active){const ok=arg?.done;S.stopped=!ok;S.done=!!ok;end(S,ok?'done':'stop');log(S,ok?'l.tg':'l.stop',{id:S.cur.id})}
+  if(type==='pause'&&S.active){S.paused=true;S.stopped=false;S.done=false;end(S,'pause');log(S,'l.pause',{id:S.cur.id})}
+  if(type==='stop_paused'&&!S.active&&arg){const sc=S.ss.find(s=>s.id===arg&&s.st==='pause');if(sc){sc.st='stop';sc.trainable=false;S.paused=false;S.stopped=true;log(S,'l.stop',{id:sc.id})}}
+  if(type==='stop'&&S.active){const ok=arg?.done;S.paused=false;S.stopped=!ok;S.done=!!ok;end(S,ok?'done':'stop');log(S,ok?'l.tg':'l.stop',{id:S.cur.id})}
   if(type==='weigh'&&S.cur)weighOn(S.cur,arg)
   if(type==='toggle_session'&&arg){const sc=S.ss.find(s=>s.id===arg&&s.st!=='run');if(sc)sc.disabled=!sc.disabled}
   if(type==='del_session'&&arg){S.ss=S.ss.filter(s=>s.id!==arg);if(S.cur?.id===arg){const n=S.ss[S.ss.length-1]||null;Object.assign(S,{cur:n,H:n?n.H:[],done:n?.st==='done',stopped:n?.st==='stop'})}}
   if(type==='clear_live'&&!S.active)Object.assign(S,{H:[],t:0})
   if(type==='clear_events')S.log=[]
-  if(type==='clear'&&!S.active)Object.assign(S,{ss:[],log:[],n:0,cur:null,H:[],M:0,m0:0,w0:0,wd:0,t:0,done:false,stopped:false})
+  if(type==='clear'&&!S.active)Object.assign(S,{ss:[],log:[],n:0,cur:null,H:[],M:0,m0:0,w0:0,wd:0,t:0,done:false,paused:false,stopped:false})
   if(type==='reset')Object.assign(S,create())
 }
