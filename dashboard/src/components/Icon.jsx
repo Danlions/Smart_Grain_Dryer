@@ -20,7 +20,9 @@ const P={
   trash:<><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></>,
   cube:<><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></>,
   info:<><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></>,
-  valve:<><path d="M4 12h4l4-5 4 5h4"/><path d="M12 7v10M8 17h8"/></>
+  valve:<><path d="M4 12h4l4-5 4 5h4"/><path d="M12 7v10M8 17h8"/></>,
+  eye:<><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></>,
+  eyeOff:<><path d="M3 3l18 18M10.6 10.6a3 3 0 0 0 4.2 4.2M9.9 4.2A10.7 10.7 0 0 1 12 4c6.4 0 10 8 10 8a18.5 18.5 0 0 1-3.2 4.3M6.6 6.6A18.3 18.3 0 0 0 2 12s3.6 8 10 8a10.4 10.4 0 0 0 5.4-1.5"/></>
 }
 export default function Icon({n,...p}){
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...p}>{P[n]}</svg>

@@ -23,7 +23,7 @@ function sessionOf(id,s,raw,now){
   s=s||{}
   const m0=num(s.initial_moisture_pct)||0,w0=num(s.initial_weight_g)||0,first=Object.keys(raw||{}).map(Number).filter(Number.isFinite).sort((a,b)=>a-b)[0]
   const t0=num(s.start_time)??first??now,st=ST[s.status]||'stop',endTs=num(s.end_time)
-  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:num(s.target_weight_g)??(w0&&m0?targetW(w0,m0):0),st,t0,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',raw:raw||{}}
+  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:num(s.target_weight_g)??(w0&&m0?targetW(w0,m0):0),st,t0,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',disabled:Boolean(s.disabled),raw:raw||{}}
   c.H=pointsOf(raw,c)
   c.weighings=s.weighings||{};c.notes=s.notes||{};c.wk=num(s.dry_source_g)
   c.tEnd=st==='run'?null:endTs?Math.max(0,(endTs-t0)/60):c.H.length?c.H[c.H.length-1].t:0

@@ -129,6 +129,11 @@ export function createLive({onAuth,onChange,readOnly=false}){
         if(w){const p='sessions/'+c.id+'/'+w.p;await(w.m==='del'?fb.del(p):fb[w.m](p,w.v))}
         // Dibaca skrip kalender (notifikasi/kalender_timbang.gs) untuk membuat pengingat timbang.
         if(c.st==='run')await fb.patch('sessions/'+c.id,{next_weigh_at:nextOf(S.cur).at!=null?Math.round(nextOf(S.cur).at):null})}
+      if(type==='toggle_session'&&arg&&d.sessions?.[arg]&&d.sessions[arg].status!=='run'){
+        const next=!d.sessions[arg].disabled
+        d.sessions[arg]={...d.sessions[arg],disabled:next};rebuild()
+        await fb.patch('sessions/'+arg,{disabled:next})
+        d.err=null;return}
       if(type==='del_session'&&arg&&d.sessions?.[arg]&&d.sessions[arg].status!=='run'){
         delete d.sessions[arg];delete d.readings[arg];delete d.fin[arg]
         if(d.active===arg)d.active=null

@@ -80,6 +80,7 @@ export function act(S,type,arg){
   if(type==='stop_paused'&&!S.active&&arg){const sc=S.ss.find(s=>s.id===arg&&s.st==='pause');if(sc){sc.st='stop';sc.trainable=false;log(S,'l.stop',{id:sc.id})}}
   if(type==='stop'&&S.active){const ok=arg?.done;S.stopped=!ok;S.done=!!ok;end(S,ok?'done':'stop');log(S,ok?'l.tg':'l.stop',{id:S.cur.id})}
   if(type==='weigh'&&S.cur)weighOn(S.cur,arg)
+  if(type==='toggle_session'&&arg){const sc=S.ss.find(s=>s.id===arg&&s.st!=='run');if(sc)sc.disabled=!sc.disabled}
   if(type==='del_session'&&arg){S.ss=S.ss.filter(s=>s.id!==arg);if(S.cur?.id===arg){const n=S.ss[S.ss.length-1]||null;Object.assign(S,{cur:n,H:n?n.H:[],done:n?.st==='done',stopped:n?.st==='stop'})}}
   if(type==='clear_live'&&!S.active)Object.assign(S,{H:[],t:0})
   if(type==='clear_events')S.log=[]
