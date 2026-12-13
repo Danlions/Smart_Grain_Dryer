@@ -142,10 +142,10 @@ const uint16_t C_GAGAL  = ILI9341_RED;
 const int PIN_SOIL        = 5;     // ADC1_CH4
 const int JUMLAH_SAMPEL   = 25;
 
-// Kalibrasi terhadap moisture meter (suhu referensi ~27 C, 3 titik piecewise linear).
-const float KAL_MV_30 = 1924.0f, KAL_KA_30 = 30.0f;   // batas basah 30 %
-const float KAL_MV_24 = 2050.0f, KAL_KA_24 = 24.0f;   // batas basah 24 %
-const float KAL_MV_14 = 2320.0f, KAL_KA_14 = 14.0f;   // batas kering 14 % (kompensasi efek sekam kering lebih cepat)
+// Kalibrasi terhadap moisture meter (suhu referensi 27 C, 3 titik piecewise linear).
+const float KAL_MV_30 = 1924.0f, KAL_KA_30 = 30.0f;   // batas basah 30 % (suhu ~27 C)
+const float KAL_MV_24 = 2050.0f, KAL_KA_24 = 24.0f;   // batas basah 24 % (suhu ~27 C)
+const float KAL_MV_14 = 2197.0f, KAL_KA_14 = 14.0f;   // batas kering 14 % (setara ~2260 mV @ 45 C)
 const float SUHU_REF  = 27.0f;                        // suhu acuan kalibrasi (C)
 const float KOMP_MV_PER_C = 3.52f;                    // kenaikan tegangan sensor tiap +1 C
 const float KA_MAKS   = 40.0f;                        // batas atas tampilan
@@ -344,13 +344,14 @@ float kompensasiSuhuMV(int mvRaw, float suhuRata, bool shtAda) {
 }
 
 float hitungKA(float mvTerkoreksi) {
+  if (mvTerkoreksi >= KAL_MV_14) return KAL_KA_14;   // langsung 14.0% & picu auto-finish
   float ka;
   if (mvTerkoreksi <= KAL_MV_24) {
     ka = KAL_KA_30 + (mvTerkoreksi - KAL_MV_30) * (KAL_KA_24 - KAL_KA_30) / (KAL_MV_24 - KAL_MV_30);
   } else {
     ka = KAL_KA_24 + (mvTerkoreksi - KAL_MV_24) * (KAL_KA_14 - KAL_KA_24) / (KAL_MV_14 - KAL_MV_24);
   }
-  return constrain(ka, 0.0f, KA_MAKS);
+  return constrain(ka, KAL_KA_14, KA_MAKS);
 }
 
 // Batas status dalam KA %: target pengeringan 14 %
