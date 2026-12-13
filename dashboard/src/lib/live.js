@@ -104,7 +104,9 @@ export function build(db,now,o={}){
   const finishUntil=run&&db.finishSince!=null&&liveM>0&&liveM<=TG?db.finishSince+120:null
   const finishIn=finishUntil!=null?Math.max(0,Math.round(finishUntil-now)):null
   const paused=!run&&ss.some(x=>x.st==='pause')
-  return{live:true,ss,cur:c,H,active:run,done:false,paused,stopped:false,finishIn,finishUntil,
+  const lastSess=ss[ss.length-1]||null
+  const done=!run&&Boolean(lastSess&&lastSess.st==='done'&&lastSess.end&&(now-lastSess.end.getTime()/1000)<=600)
+  return{live:true,ss,cur:c,H,active:run,done,doneId:done?lastSess.id:null,paused,stopped:false,finishIn,finishUntil,
     t:last?last.t:0,M:liveM,m0:c.m0||liveM,w0:c.w0||(num(dev.weight_g)||0),wd:c.wd,T:avg(tv)??0,mode:liveMode,
     h:liveH,f:liveF,d:liveD,v:liveV,rpm:(last?last.rpm:null)??num(dev.rpm)??0,
     ov:tv.length>0&&Math.max(...tv)>=LIM,bad,off:age>45,age,sT,sR,

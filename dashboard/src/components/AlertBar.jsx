@@ -7,24 +7,26 @@ import {isSoundMuted,playAlarm,setSoundMuted,startAlarm,stopAlarm,unlockAudio} f
 
 // AnimatePresence menahan elemen lama sampai animasi keluarnya selesai, jadi pergantian peringatan terlihat sebagai perubahan.
 export default function AlertBar({S}){
-  const t=useT(),raw=alertOf(S),[cleared,setCleared]=useState(null),[now,setNow]=useState(()=>Math.floor(Date.now()/1000)),prevK=useRef(null)
+  const t=useT(),raw=alertOf(S),[cleared,setCleared]=useState(null),[now,setNow]=useState(()=>Math.floor(Date.now()/1000)),prevAlarm=useRef(false)
   const [muted,setMuted]=useState(()=>isSoundMuted()),[silencedKey,setSilencedKey]=useState(null)
   const counting=Boolean(S.live&&raw.k==='a.finWait'&&S.finishUntil!=null&&!isStale(S))
-  const alarmState=raw.k==='a.finWait'||raw.k==='a.done'
-  const key=(S.cur?.id||'')+':'+raw.k
-  const ringing=alarmState&&!muted&&silencedKey!==key
+  const countdownDone=counting&&now>=S.finishUntil
+  const alarmState=raw.k==='a.done'||countdownDone
+  const key=(S.doneId||S.cur?.id||'')+':'+raw.k
+  const alarmKey=(S.doneId||S.cur?.id||'')+':done'
+  const ringing=alarmState&&!muted&&silencedKey!==alarmKey
   useEffect(()=>{
     window.addEventListener('pointerdown',unlockAudio);window.addEventListener('keydown',unlockAudio)
     return()=>{window.removeEventListener('pointerdown',unlockAudio);window.removeEventListener('keydown',unlockAudio);stopAlarm()}
   },[])
   useEffect(()=>{
-    if(alarmState&&!muted&&silencedKey!==key){
-      if(prevK.current!==raw.k)startAlarm()
+    if(ringing){
+      if(!prevAlarm.current)startAlarm()
     }else{
       stopAlarm()
     }
-    prevK.current=raw.k
-  },[raw.k,alarmState,muted,silencedKey,key])
+    prevAlarm.current=ringing
+  },[ringing])
   useEffect(()=>{
     if(!counting)return
     setNow(Math.floor(Date.now()/1000))
@@ -36,7 +38,7 @@ export default function AlertBar({S}){
   const a=canClear&&cleared===key?{lv:'',k:'a.none'}:liveRaw
   const onAlarmBtn=()=>{
     unlockAudio()
-    if(ringing){stopAlarm();setSilencedKey(key);return}
+    if(ringing){stopAlarm();setSilencedKey(alarmKey);return}
     if(muted){setSoundMuted(false);setMuted(false);playAlarm()}
     else{playAlarm()}
   }
@@ -50,7 +52,7 @@ export default function AlertBar({S}){
       initial={{opacity:0,y:-8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:.2}}>
       <span>{t(a.k,a.p)}</span>
       <div style={{display:'flex',alignItems:'center',gap:8,flexShrink:0}}>
-        {canClear&&cleared!==key&&<button type="button" className="b sm" onClick={()=>setCleared(key)}>{t('clr')}</button>}
+        {canClear&&cleared!==key&&<button type="button" className="b sm" onClick={()=>{stopAlarm();setSilencedKey(alarmKey);setCleared(key)}}>{t('clr')}</button>}
         {ringing
           ?<button type="button" className="b stop sm" onClick={onAlarmBtn} title={t('al.stop')}><Icon n="bellOff" className="ic"/>{t('al.stop')}</button>
           :<><button type="button" className="b sm" onClick={onAlarmBtn} title={t('al.test')}><Icon n="bell" className="ic"/>{t('al.btn')}</button><button type="button" className="b sm" onClick={onToggleMute} title={t(muted?'al.unmute':'al.mute')} aria-label={t(muted?'al.unmute':'al.mute')}><Icon n={muted?'bellOff':'bell'} className="ic"/></button></>}
