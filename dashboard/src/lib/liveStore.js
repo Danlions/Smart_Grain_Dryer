@@ -101,18 +101,22 @@ export function createLive({onAuth,onChange,readOnly=false}){
         const rid=arg||pickCur(d.sessions,d.active)
         if(rid&&d.sessions?.[rid]&&d.sessions[rid].status==='pause'){
           const s=d.sessions[rid],m=s.mode==='manual'?'manual':'automatic'
+          const pausedAt=typeof s.paused_at==='number'?s.paused_at:typeof s.end_time==='number'?s.end_time:now
+          const prevIntervals=Array.isArray(s.paused_intervals)?s.paused_intervals:Object.values(s.paused_intervals||{})
+          const pausedIntervals=now>pausedAt?[...prevIntervals,{from:pausedAt,to:now}]:prevIntervals
+          const pausedSec=(typeof s.paused_sec==='number'?s.paused_sec:0)+Math.max(0,now-pausedAt)
           const cmdPatch={mode:m,...(m==='automatic'?{heater:true,fan:true,motor:true}:{motor:true}),session_id:rid,ts:now}
-          d.fin[rid]=false;d.sessions[rid]={...s,status:'run',end_time:null,next_weigh_at:now+MAXGAP*60};d.active=rid
+          d.fin[rid]=false;d.sessions[rid]={...s,status:'run',end_time:null,paused_at:null,paused_sec:pausedSec,paused_intervals:pausedIntervals,next_weigh_at:now+MAXGAP*60};d.active=rid
           d.commands={...(d.commands||{}),...cmdPatch}
           rebuild()
-          await fb.patch('sessions/'+rid,{status:'run',end_time:null,next_weigh_at:now+MAXGAP*60})
+          await fb.patch('sessions/'+rid,{status:'run',end_time:null,paused_at:null,paused_sec:pausedSec,paused_intervals:pausedIntervals,next_weigh_at:now+MAXGAP*60})
           await fb.put('active_session',rid)
           await Promise.all([fb.patch('commands/'+DEV,cmdPatch),ev(rid,'session_resume',now),ev(rid,'actuator_on',now,{actuator:'motor'})])}}
       if(type==='pause'&&run){
-        d.sessions[c.id]={...d.sessions[c.id],status:'pause',end_time:now,next_weigh_at:null};d.active=null
+        d.sessions[c.id]={...d.sessions[c.id],status:'pause',paused_at:now,end_time:now,next_weigh_at:null};d.active=null
         d.commands={...(d.commands||{}),heater:false,fan:false,motor:false,ts:now}
         rebuild()
-        await fb.patch('sessions/'+c.id,{status:'pause',end_time:now,next_weigh_at:null});await fb.del('active_session')
+        await fb.patch('sessions/'+c.id,{status:'pause',paused_at:now,end_time:now,next_weigh_at:null});await fb.del('active_session')
         await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,'session_pause',now)])}
       if(type==='stop_paused'&&!run&&arg&&d.sessions?.[arg]?.status==='pause'){
         d.sessions[arg]={...d.sessions[arg],status:'stop',end_time:d.sessions[arg].end_time||now,next_weigh_at:null}

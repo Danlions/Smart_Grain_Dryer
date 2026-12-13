@@ -10,23 +10,37 @@ const ACT={heater:'h',fan:'f',motor:'d',valve:'v'}
 export const sessionIds=s=>Object.keys(s||{}).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))
 export const pickCur=(sess,active)=>{const ids=sessionIds(sess);return sess&&active&&sess[active]?active:ids[ids.length-1]||null}
 
+function activeElapsedSec(ts,c){
+  const t0=c.t0||ts,ivs=c.pausedIntervals,pa=c.pausedAt
+  const effTs=pa!=null&&ts>pa?pa:ts
+  if(!Array.isArray(ivs)||!ivs.length)return Math.max(0,effTs-t0-(c.pausedSec||0))
+  let paused=0
+  for(const iv of ivs){
+    const a=Number(iv?.from),b=Number(iv?.to)
+    if(Number.isFinite(a)&&Number.isFinite(b)&&b>a&&effTs>a)paused+=Math.min(effTs,b)-a
+  }
+  return Math.max(0,effTs-t0-paused)
+}
+
 export function pointsOf(raw,c){
   return Object.keys(raw||{}).filter(k=>Number.isFinite(Number(k))).sort((a,b)=>a-b).map(k=>{
     const r=raw[k]||{},ts=Number(k)
     const T=[1,2,3].map(i=>nm(r['temp_'+i],0,100)),R=[1,2,3].map(i=>nm(r['rh_'+i],0,100)),w=nm(r.weight_g,0,1e6)
     // kadar air: pakai moisture_pct langsung jika ada, atau hitung dari berat
     const m=nm(r.moisture_pct,0,100)??(w&&c.wd?Math.max(0,Math.min(100,(1-c.wd/w)*100)):null)
-    return{ts,t:Math.max(0,(ts-c.t0)/60),T,R,h:avg(R),w,m,soilMv:num(r.soil_mv),ok:(r.sensor_status??'OK')==='OK',hOn:Boolean(r.heater_on),fOn:Boolean(r.fan_on),dOn:Boolean(r.motor_on),rpm:num(r.rpm)}})
+    return{ts,t:activeElapsedSec(ts,c)/60,T,R,h:avg(R),w,m,soilMv:num(r.soil_mv),ok:(r.sensor_status??'OK')==='OK',hOn:Boolean(r.heater_on),fOn:Boolean(r.fan_on),dOn:Boolean(r.motor_on),rpm:num(r.rpm)}})
 }
 
 function sessionOf(id,s,raw,now){
   s=s||{}
   const m0=num(s.initial_moisture_pct)||0,w0=num(s.initial_weight_g)||0,first=Object.keys(raw||{}).map(Number).filter(Number.isFinite).sort((a,b)=>a-b)[0]
   const t0=num(s.start_time)??first??now,st=ST[s.status]||'stop',endTs=num(s.end_time)
-  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:null,we:num(s.end_weight_g),st,t0,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',disabled:Boolean(s.disabled),raw:raw||{}}
+  const pausedIntervals=Array.isArray(s.paused_intervals)?s.paused_intervals:Object.values(s.paused_intervals||{})
+  const pausedAt=st==='pause'?(num(s.paused_at)??endTs):null,pausedSec=num(s.paused_sec)||0
+  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:null,we:num(s.end_weight_g),st,t0,pausedIntervals,pausedAt,pausedSec,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',disabled:Boolean(s.disabled),raw:raw||{}}
   c.H=pointsOf(raw,c)
   c.weighings=s.weighings||{};c.notes=s.notes||{};c.wk=num(s.dry_source_g)
-  c.tEnd=st==='run'?null:endTs?Math.max(0,(endTs-t0)/60):c.H.length?c.H[c.H.length-1].t:0
+  c.tEnd=st==='run'?null:endTs?activeElapsedSec(endTs,c)/60:c.H.length?c.H[c.H.length-1].t:0
   c.trainable=st==='done'?true:st==='stop'?false:null   // hanya sesi selesai yang dipakai untuk training
   return c}
 

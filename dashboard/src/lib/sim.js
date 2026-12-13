@@ -75,7 +75,7 @@ export function act(S,type,arg){
   if(type==='start'&&!S.active)begin(S,arg)
   if(type==='resume'&&!S.active){
     const rc=(arg&&S.ss.find(s=>s.id===arg&&s.st==='pause'))||[...S.ss].reverse().find(s=>s.st==='pause')
-    if(rc){rc.st='run';rc.end=null;rc.tEnd=null;rc.trainable=null;Object.assign(S,{cur:rc,H:rc.H,t:rc.H.length?rc.H[rc.H.length-1].t:S.t,M:rc.H.length?rc.H[rc.H.length-1].m:rc.m0,m0:rc.m0,w0:rc.w0,wd:rc.wd,mode:'auto',h:true,f:true,d:true,ov:false,done:false,paused:false,stopped:false,active:true});log(S,'l.res',{id:rc.id})}
+    if(rc){const resumeT=rc.tEnd??(rc.H.length?rc.H[rc.H.length-1].t:S.t);rc.st='run';rc.end=null;rc.tEnd=null;rc.trainable=null;Object.assign(S,{cur:rc,H:rc.H,t:resumeT,M:rc.H.length?rc.H[rc.H.length-1].m:rc.m0,m0:rc.m0,w0:rc.w0,wd:rc.wd,mode:'auto',h:true,f:true,d:true,ov:false,done:false,paused:false,stopped:false,active:true});log(S,'l.res',{id:rc.id})}
   }
   if(type==='pause'&&S.active){S.paused=true;S.stopped=false;S.done=false;end(S,'pause');log(S,'l.pause',{id:S.cur.id})}
   if(type==='stop_paused'&&!S.active&&arg){const sc=S.ss.find(s=>s.id===arg&&s.st==='pause');if(sc){sc.st='stop';sc.trainable=false;S.paused=false;S.stopped=true;log(S,'l.stop',{id:sc.id})}}
