@@ -13,7 +13,7 @@ export const sensors=S=>{const r=20+(S.M-TG)*3.3;return{T:[S.T+.6,S.T+.1,S.T-.6]
 // Mode langsung: prediksi dan rekomendasi berasal dari database (ditulis skrip ML), bukan dihitung di sini.
 export const remOf=S=>S.live?(S.active&&S.pred.fresh?S.pred.r:null):remaining(S)
 export const recOf=S=>S.live?(S.pred.fresh?S.pred.rec:null):rec(S)
-export const predWOf=S=>S.live?(S.pred.fresh?S.pred.w:null):(S.w0>0?weight(S):null)
+export const predWOf=S=>S.live?(S.pred.fresh?S.pred.w:null):(S.w0>0?targetW(S.w0,S.m0):null)
 export const kOf=(S,r)=>S.live?(r>0&&S.M>TG?Math.log((S.M-Me)/(TG-Me))/r:0):kr(S)   // laju yang membuat kurva proyeksi tepat sampai 14% pada waktu prediksi
 export const hist=(S,fn)=>S.H.map(p=>[p.t,fn(p)])
 export const isStale=S=>S.age>45
@@ -53,7 +53,7 @@ export function step(S){
   if(fin)end(S,'done')
 }
 function begin(S,{batch,m0,w0,wk}){
-  const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wd:w0*(1-m0/100),wt:targetW(w0,m0),st:'run',start:new Date(),t0:Date.now()/1000,end:null,tEnd:null,trainable:null,H:[],weighings:{},notes:{},wk:wk??null}
+  const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wd:w0*(1-m0/100),wt:null,we:null,st:'run',start:new Date(),t0:Date.now()/1000,end:null,tEnd:null,trainable:null,H:[],weighings:{},notes:{},wk:wk??null}
   S.ss.push(c)
   Object.assign(S,{cur:c,H:c.H,t:0,M:m0,m0,w0,wd:w0*(1-m0/100),T:30,mode:'auto',h:true,f:true,d:true,v:false,ov:false,done:false,paused:false,stopped:false,active:true})
   log(S,'l.sess',{id:c.id,b:batch,m:m0})
@@ -79,7 +79,8 @@ export function act(S,type,arg){
   }
   if(type==='pause'&&S.active){S.paused=true;S.stopped=false;S.done=false;end(S,'pause');log(S,'l.pause',{id:S.cur.id})}
   if(type==='stop_paused'&&!S.active&&arg){const sc=S.ss.find(s=>s.id===arg&&s.st==='pause');if(sc){sc.st='stop';sc.trainable=false;S.paused=false;S.stopped=true;log(S,'l.stop',{id:sc.id})}}
-  if(type==='stop'&&S.active){const ok=arg?.done;S.paused=false;S.stopped=!ok;S.done=!!ok;end(S,ok?'done':'stop');log(S,ok?'l.tg':'l.stop',{id:S.cur.id})}
+  if(type==='stop'&&S.active){const ok=arg?.done;if(arg?.endW>0)S.cur.we=Math.round(arg.endW*10)/10;S.paused=false;S.stopped=!ok;S.done=!!ok;end(S,ok?'done':'stop');log(S,ok?'l.tg':'l.stop',{id:S.cur.id})}
+  if(type==='set_end_weight'&&arg?.id){const sc=S.ss.find(s=>s.id===arg.id);if(sc)sc.we=arg.w>0?Math.round(arg.w*10)/10:null}
   if(type==='weigh'&&S.cur)weighOn(S.cur,arg)
   if(type==='toggle_session'&&arg){const sc=S.ss.find(s=>s.id===arg&&s.st!=='run');if(sc)sc.disabled=!sc.disabled}
   if(type==='del_session'&&arg){S.ss=S.ss.filter(s=>s.id!==arg);if(S.cur?.id===arg){const n=S.ss[S.ss.length-1]||null;Object.assign(S,{cur:n,H:n?n.H:[],done:n?.st==='done',stopped:n?.st==='stop'})}}

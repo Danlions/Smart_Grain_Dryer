@@ -1,6 +1,6 @@
 // Mengubah data Firebase (skema: docs/data_dictionary.md) menjadi objek S yang dipakai seluruh tampilan.
 // Murni logika tanpa efek samping. Waktu (now) selalu dikirim dari luar, dalam detik epoch.
-import {LIM,TG,hm,targetW} from './sim'
+import {LIM,TG,hm} from './sim'
 const nm=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi?v:null   // nilai di luar rentang valid dianggap tidak valid
 const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null
 const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
@@ -23,7 +23,7 @@ function sessionOf(id,s,raw,now){
   s=s||{}
   const m0=num(s.initial_moisture_pct)||0,w0=num(s.initial_weight_g)||0,first=Object.keys(raw||{}).map(Number).filter(Number.isFinite).sort((a,b)=>a-b)[0]
   const t0=num(s.start_time)??first??now,st=ST[s.status]||'stop',endTs=num(s.end_time)
-  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:num(s.target_weight_g)??(w0&&m0?targetW(w0,m0):0),st,t0,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',disabled:Boolean(s.disabled),raw:raw||{}}
+  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:null,we:num(s.end_weight_g),st,t0,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',disabled:Boolean(s.disabled),raw:raw||{}}
   c.H=pointsOf(raw,c)
   c.weighings=s.weighings||{};c.notes=s.notes||{};c.wk=num(s.dry_source_g)
   c.tEnd=st==='run'?null:endTs?Math.max(0,(endTs-t0)/60):c.H.length?c.H[c.H.length-1].t:0
@@ -43,7 +43,7 @@ function eventOf(key,e,c){
   else if(e.type==='session_resume'){k='l.res';p={id:c.id}}
   return{id:key,ts:ts||0,t,k,p}}
 
-const NO_SESSION={id:'—',batch:'—',m0:0,w0:0,wd:0,wt:0,st:'none',H:[],tEnd:0,trainable:null,end:null,mode:'auto'}
+const NO_SESSION={id:'—',batch:'—',m0:0,w0:0,wd:0,wt:null,we:null,st:'none',H:[],tEnd:0,trainable:null,end:null,mode:'auto'}
 
 function pickMonRaw(db){
   const sess=db.sessions||{},rd=db.readings||{}
@@ -77,7 +77,7 @@ export function build(db,now,o={}){
   // prediksi hanya dianggap baru bila dihitung dari pembacaan terkini dan data masih mengalir; jangan tampilkan prediksi lama seolah baru
   const pk=Object.keys(db.preds||{}).sort().pop(),p=pk?db.preds[pk]:null,pts=p?(num(p.based_on_reading_ts)??Number(pk)):null
   const fresh=Boolean(run&&p&&Number.isFinite(pts)&&last&&last.ts-pts<=60&&age<=45)
-  const pw=fresh?(num(p.predicted_weight_g)??num(p.est_weight_g)??num(p.weight_g)??(num(p.est_moisture_pct)!=null&&c.wd>0?c.wd/(1-num(p.est_moisture_pct)/100):null)):null
+    const pw=fresh?(num(p.predicted_final_weight_g)??num(p.final_weight_g)??num(p.predicted_weight_g)??num(p.est_weight_g)??num(p.weight_g)??(num(p.est_moisture_pct)!=null&&c.wd>0?c.wd/(1-num(p.est_moisture_pct)/100):null)):null
   const pred={fresh,r:fresh?num(p.remaining_time_min):null,rec:fresh?num(p.recommended_temp_c):null,w:pw}
   const log=Object.entries(db.events||{}).filter(([,e])=>e).map(([k,e])=>eventOf(k,e,c)).sort((a,b)=>b.ts-a.ts||b.id.localeCompare(a.id)).slice(0,30)
   const liveM=(last&&last.m!=null?last.m:null)??nm(dev.moisture_pct,0,100)??c.m0

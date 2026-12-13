@@ -3,7 +3,7 @@ import Icon from './Icon'
 import useModal from '../lib/useModal'
 import {useT} from '../lib/i18n'
 import {f0} from '../lib/format'
-import {pad,targetW} from '../lib/sim'
+import {pad} from '../lib/sim'
 // <dialog> bawaan browser: fokus terkunci di dalam dan tombol Esc menutup, tanpa kode tambahan.
 export default function StartDialog({open,onClose,onStart,n,w:wl,m:ml}){
   const t=useT(),ref=useRef(),[b,setB]=useState(''),[m,setM]=useState(''),[w,setW]=useState(()=>wl??1400+Math.round(Math.random()*60))
@@ -17,7 +17,7 @@ export default function StartDialog({open,onClose,onStart,n,w:wl,m:ml}){
       <p className={badM?'er-t':'mut'} id="fmh">{t(badM?'d.mh':ml!=null?'d.ma':ml===null?'d.mn':'d.mh')}</p>
       <label htmlFor="fw">{t('d.w')}</label><input id="fw" className="in" value={w} readOnly={wl!==null} onChange={e=>setW(e.target.value)} inputMode="decimal" aria-describedby="fwh"/>
       <p className="mut" id="fwh">{t(wl===null?'d.wm':'d.wh')}</p>
-      <p style={{margin:'12px 0',fontWeight:600}}>{ok?t('d.tw',{w:f0(targetW(wv,mv))}):'—'}</p>
+      <p style={{margin:'12px 0',fontWeight:600}}>{t('d.twEmpty')}</p>
       <div className="sc"><button type="button" className="b" onClick={onClose}>{t('ss.no')}</button><button type="submit" className="b go" disabled={!ok}>{t('d.go')}</button></div>
     </form></dialog>
 }

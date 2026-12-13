@@ -2,7 +2,7 @@
 // Terpisah dari React agar bisa diuji; hooks/useDryerLive.js hanya membungkusnya.
 import * as fb from './firebase'
 import {build,pickCur,sessionIds} from './live'
-import {TG,pad,targetW} from './sim'
+import {TG,pad} from './sim'
 import {MAXGAP,nextOf,weighOn} from './weigh'
 export const DEV='esp32_1'
 const HEAD={h:'heater',f:'fan',d:'motor',v:'valve'}
@@ -89,7 +89,7 @@ export function createLive({onAuth,onChange,readOnly=false}){
         await Promise.all(ps);d.err=null;return}
       if(type==='start'&&!run){
         const nid='S'+pad(1+Math.max(0,...sessionIds(d.sessions).map(i=>parseInt(i.slice(1),10)||0)))
-        const sessObj={batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:Math.round(targetW(arg.w0,arg.m0)*10)/10,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})}
+        const sessObj={batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:null,end_weight_g:null,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})}
         const cmdPatch={mode:'automatic',heater:true,fan:true,motor:true,session_id:nid,ts:now}
         d.fin[nid]=false;d.sessions={...(d.sessions||{}),[nid]:sessObj};d.active=nid;d.readings[nid]=d.readings[nid]||{}
         d.commands={...(d.commands||{}),...cmdPatch}
@@ -118,12 +118,17 @@ export function createLive({onAuth,onChange,readOnly=false}){
         d.sessions[arg]={...d.sessions[arg],status:'stop',end_time:d.sessions[arg].end_time||now,next_weigh_at:null}
         rebuild()
         await Promise.all([fb.patch('sessions/'+arg,{status:'stop',end_time:d.sessions[arg].end_time,next_weigh_at:null}),ev(arg,'session_stop',now)])}
-      if(type==='stop'&&run){const ok=Boolean(arg?.done)   // berat timbang sudah di batas berhenti: sesi selesai, dipakai training
-        d.sessions[c.id]={...d.sessions[c.id],status:ok?'done':'stop',end_time:now,next_weigh_at:null};d.active=null
+      if(type==='stop'&&run){const ok=Boolean(arg?.done),ew=arg?.endW>0?Math.round(arg.endW*10)/10:null   // berat timbang sudah di batas berhenti: sesi selesai, dipakai training
+        d.sessions[c.id]={...d.sessions[c.id],status:ok?'done':'stop',end_time:now,next_weigh_at:null,...(ew!=null?{end_weight_g:ew}:{})};d.active=null
         d.commands={...(d.commands||{}),heater:false,fan:false,motor:false,ts:now}
         rebuild()
-        await fb.patch('sessions/'+c.id,{status:ok?'done':'stop',end_time:now,next_weigh_at:null});await fb.del('active_session')
+        await fb.patch('sessions/'+c.id,{status:ok?'done':'stop',end_time:now,next_weigh_at:null,...(ew!=null?{end_weight_g:ew}:{})});await fb.del('active_session')
         await Promise.all([fb.patch('commands/'+DEV,{heater:false,fan:false,motor:false,ts:now}),ev(c.id,ok?'done':'session_stop',now)])}
+      if(type==='set_end_weight'&&arg?.id&&d.sessions?.[arg.id]){
+        const ew=arg.w!=null&&Number.isFinite(Number(arg.w))&&Number(arg.w)>0?Math.round(Number(arg.w)*10)/10:null
+        d.sessions[arg.id]={...d.sessions[arg.id],end_weight_g:ew};rebuild()
+        await (ew!=null?fb.patch('sessions/'+arg.id,{end_weight_g:ew}):fb.del('sessions/'+arg.id+'/end_weight_g'))
+        d.err=null;return}
       if(type==='weigh'&&d.sessions?.[c.id]){
         const w=weighOn(d.sessions[c.id],arg);rebuild()
         if(w){const p='sessions/'+c.id+'/'+w.p;await(w.m==='del'?fb.del(p):fb[w.m](p,w.v))}
