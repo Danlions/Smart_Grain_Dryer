@@ -1,6 +1,7 @@
 // Mengubah data Firebase (skema: docs/data_dictionary.md) menjadi objek S yang dipakai seluruh tampilan.
 // Murni logika tanpa efek samping. Waktu (now) selalu dikirim dari luar, dalam detik epoch.
 import {LIM,TG,hm} from './sim'
+import {predictSession} from './mlPredict'
 const nm=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi?v:null   // nilai di luar rentang valid dianggap tidak valid
 const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null
 const avg=a=>{const v=a.filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null}
@@ -89,7 +90,10 @@ export function build(db,now,o={}){
   const tv=sT.filter(x=>x!=null)
   const bad=last?!last.ok||sT.some(x=>x==null)||sR.some(x=>x==null):false
   // prediksi hanya dianggap baru bila dihitung dari pembacaan terkini dan data masih mengalir; jangan tampilkan prediksi lama seolah baru
-  const pk=Object.keys(db.preds||{}).sort().pop(),p=pk?db.preds[pk]:null,pts=p?(num(p.based_on_reading_ts)??Number(pk)):null
+  // Model ML dihitung langsung di sini (mlPredict.js, hasil sama dengan ml/infer.py), jadi tidak perlu menjalankan skrip apa pun.
+  // predictions/{sesi} dari infer.py hanya dipakai bila model lokal tidak bisa menghitung (berat/kadar air awal kosong atau sensor kosong).
+  const loc=run?predictSession(c.raw,c.t0,c.w0,c.m0):null
+  const pk=Object.keys(db.preds||{}).sort().pop(),p=loc||(pk?db.preds[pk]:null),pts=p?(num(p.based_on_reading_ts)??Number(pk)):null
   const fresh=Boolean(run&&p&&Number.isFinite(pts)&&last&&last.ts-pts<=60&&age<=45)
     const pw=fresh?(num(p.predicted_final_weight_g)??num(p.final_weight_g)??num(p.predicted_weight_g)??num(p.est_weight_g)??num(p.weight_g)??(num(p.est_moisture_pct)!=null&&c.wd>0?c.wd/(1-num(p.est_moisture_pct)/100):null)):null
   const pred={fresh,r:fresh?num(p.remaining_time_min):null,rec:fresh?num(p.recommended_temp_c):null,w:pw}

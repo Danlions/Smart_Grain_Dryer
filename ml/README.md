@@ -9,6 +9,7 @@ Prediksi **sisa waktu pengeringan** (menit) sampai gabah susut 3,5% dari berat a
 | `UAS_ML_Kelompok3.ipynb` | Pipeline lengkap: ingestion, validasi, bukti kalibrasi sensor, pelabelan, EDA, preprocessing, data sintetis, eksperimen, evaluasi, model final |
 | `model_sisa_waktu.joblib` | Model final (Linear Regression + StandardScaler, dilatih dari data asli) |
 | `infer.py` | Inferensi: mode **live** (Firebase → `predictions/`) dan mode **replay** (putar ulang CSV di terminal) |
+| `ekspor_model_dashboard.py` | Menyalin bobot model ke `dashboard/src/lib/mlModel.json` supaya dashboard menghitung prediksi sendiri |
 | `.env.example` | Contoh kredensial akun ML. Salin menjadi `.env` |
 | `requirements.txt` | Library Python |
 
@@ -21,7 +22,13 @@ cd ml
 pip install -r requirements.txt
 ```
 
-**Mode live (saat demo / alat berjalan):** isi `ml/.env` dengan akun ML, mulai sesi dari dashboard, lalu:
+**Di dashboard (otomatis, tanpa menjalankan apa pun):** model final sudah tertanam di dashboard (`dashboard/src/lib/mlPredict.js` + `mlModel.json`). Selama sesi berstatus `run`, dashboard menghitung fitur dari `readings/{sesi}` dan menampilkan sisa waktu serta berat target. Fitur dan hasilnya sama persis dengan `infer.py` (diuji pada 977 pembacaan S01–S08, selisih 0,0 menit). Kalau model diganti, jalankan:
+
+```bash
+python ekspor_model_dashboard.py
+```
+
+**Mode live lewat Python (opsional, cadangan):** hanya perlu bila ingin hasil prediksi juga tersimpan di Firebase. Isi `ml/.env` dengan akun ML, mulai sesi dari dashboard, lalu:
 
 ```bash
 python infer.py
@@ -37,7 +44,7 @@ Tiap 15 detik skrip membaca `active_session`, `sessions/{sesi}`, dan `readings/{
 | `model_version` | Versi model |
 | `based_on_reading_ts` | Timestamp pembacaan yang dipakai. Dashboard menyembunyikan prediksi yang sudah tidak segar |
 
-Sesi harus berstatus `run` dan punya `initial_weight_g` serta `initial_moisture_pct`.
+Sesi harus berstatus `run` dan punya `initial_weight_g` serta `initial_moisture_pct`. Dashboard memakai hitungannya sendiri dan hanya memakai `predictions/` dari skrip ini bila hitungan lokal tidak bisa dibuat.
 
 **Mode replay (bukti eksperimen jangka panjang, tanpa Firebase):**
 
@@ -63,6 +70,7 @@ Model final: **Linear Regression scaled, versi A**.
 
 - Hanya 4 sesi (500–875 g). Hasil bersifat prototipe.
 - Tidak ada sesi yang mencapai kadar air 14%, karena sensor kapasitif jenuh di ±2255–2269 mV dan kalibrasi firmware menaruh titik "14%" tepat di batas itu (bukti di notebook bagian 2.2). Karena itu target dibuat **susut 3,5%** dan label dihitung dari timbangan awal dan akhir.
-- Dashboard masih menghitung berat target dengan acuan kadar air 14%, sedangkan model memakai susut 3,5%.
+- Saat sesi berjalan, berat target di dashboard berasal dari model (berat awal × 0,965). Mode simulasi dashboard masih memakai acuan kadar air 14%.
+- `predicted_final_weight_g` bukan tebakan model, melainkan hitungan berat awal × (1 − 3,5%). Yang diprediksi model hanya sisa waktu.
 - Data sintetis (versi B) memperburuk hasil karena sesi sumbernya tidak konsisten (S06 750 g lebih lambat dari S08 875 g).
 - Data simulasi dashboard dan data contoh tidak dipakai untuk training.
