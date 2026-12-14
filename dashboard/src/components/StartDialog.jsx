@@ -27,7 +27,7 @@ export default function StartDialog({open,onClose,onStart,onValve,onTare,n,scale
   const openThenCloseValve=()=>{
     onValve&&onValve(true)
     if(valveTimer.current)clearTimeout(valveTimer.current)
-    valveTimer.current=setTimeout(()=>{valveTimer.current=null;onValve&&onValve(false)},15000)
+    valveTimer.current=setTimeout(()=>{valveTimer.current=null;onValve&&onValve(false)},10000)
   }
   const addScale=()=>{if(!canAddScale)return;playTap();setParts(p=>[...p,liveScoop]);openThenCloseValve()}
   const addManual=()=>{if(!canAddManual)return;playTap();setParts(p=>[...p,manNum]);setManW('');openThenCloseValve()}

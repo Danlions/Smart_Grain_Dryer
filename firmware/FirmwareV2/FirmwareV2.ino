@@ -824,7 +824,7 @@ volatile bool  errData = false;        // kirim data terakhir gagal
 // Dibagikan antara task cloud (core 0) dan loop() (core 1)
 volatile bool sesiAktif = false;   // sesi berstatus "run"
 volatile bool cmdManual = false;
-volatile bool cmdHeater = true, cmdFan = true, cmdMotor = true;
+volatile bool cmdHeater = true, cmdFan = true, cmdMotor = true, cmdDrumPrep = false;
 volatile bool pemerataan = false;  // true saat kadar air <= target dan menunggu pemerataan 2 menit
 bool overheat = false;             // terkunci sampai suhu < SUHU_AMAN
 bool aktHeater = false, aktFan = false, aktMotor = false;
@@ -858,7 +858,7 @@ void terapkanAktuator() {
     aktMotor = ((millis() - motorSiklusMulai) % (DRUM_ON_MS + DRUM_OFF_MS)) < DRUM_ON_MS;
   } else {
     motorSiklusAktif = false;
-    aktMotor = aktif && (man ? cmdMotor : true);
+    aktMotor = aktif ? (man ? cmdMotor : true) : cmdDrumPrep;
   }
 
   tulisRelay(RELAY_HEATER, aktHeater);
@@ -1064,6 +1064,7 @@ void aktuatorCycle() {
   }
 
   cmdManual = c["mode"] == "manual";
+  cmdDrumPrep = !run && (c["drum_prep"] | false);
   if (run) {
     cmdHeater = c["heater"] | true;
     cmdFan    = c["fan"]    | true;

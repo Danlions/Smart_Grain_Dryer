@@ -68,6 +68,7 @@ export function act(S,type,arg){
   if(type==='mode'){if(S.mode===arg)return;S.mode=arg;if(arg==='auto'&&S.active&&!S.ov)S.h=S.f=S.d=true;log(S,arg==='auto'?'l.am':'l.mm')}
   if(type==='toggle'){S[arg]=!S[arg];log(S,S[arg]?'l.on':'l.off',{a:'act.'+arg})}
   if(type==='valve'){const on=Boolean(arg);if(S.v!==on){S.v=on;log(S,on?'l.on':'l.off',{a:'act.v'})}}
+  if(type==='drum_prep'){if(!S.active&&S.mode==='auto')S.d=Boolean(arg);return}
   if(type==='tare'||type==='watch_scale'){return}
   if(type==='conn'){S.off=!S.off;log(S,S.off?'l.co':'l.cn')}
   if(type==='sensor'){S.bad=!S.bad;log(S,S.bad?'l.sb':'l.sg')}
