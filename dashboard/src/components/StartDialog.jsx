@@ -4,10 +4,10 @@ import useModal from '../lib/useModal'
 import {useT} from '../lib/i18n'
 import {f0} from '../lib/format'
 import {pad} from '../lib/sim'
-import {playSuccess,playTap} from '../lib/sound'
+import {playSuccess,playTap,playWarn} from '../lib/sound'
 const MAX_SCOOP=250
 // <dialog> bawaan browser: fokus terkunci di dalam dan tombol Esc menutup, tanpa kode tambahan.
-export default function StartDialog({open,onClose,onStart,n,scaleW,m:ml}){
+export default function StartDialog({open,onClose,onStart,onValve,n,scaleW,m:ml}){
   const t=useT(),ref=useRef(),[step,setStep]=useState(1),[b,setB]=useState(''),[m,setM]=useState(''),[manW,setManW]=useState(''),[parts,setParts]=useState([])
   useModal(ref,open,()=>{setStep(1);setB('B'+pad(n+1));setM(ml!=null?String(Math.round(ml*10)/10):'');setManW('');setParts([])})
   const mv=parseFloat(String(m).replace(',','.')),badM=m!==''&&!(mv>=10&&mv<=35),ok1=mv>=10&&mv<=35&&b.trim()
@@ -19,8 +19,9 @@ export default function StartDialog({open,onClose,onStart,n,scaleW,m:ml}){
   const manNum=Number.isFinite(manVal)&&manVal>0?Math.round(manVal):0
   const partsTotal=parts.reduce((s,x)=>s+x,0)
   const totalW=parts.length>0?partsTotal:manNum
-  const addScale=()=>{if(!canAddScale)return;playTap();setParts(p=>[...p,liveScoop])}
-  const addManual=()=>{if(manNum<=0)return;playTap();setParts(p=>[...p,manNum]);setManW('')}
+  const addScale=()=>{if(!canAddScale)return;playTap();setParts(p=>[...p,liveScoop]);onValve&&onValve(true)}
+  const addManual=()=>{if(manNum<=0)return;playTap();setParts(p=>[...p,manNum]);setManW('');onValve&&onValve(true)}
+  const resetAll=()=>{playWarn();setParts([]);setManW('');onValve&&onValve(false)}
   return <dialog ref={ref} className="dlg" onCancel={e=>{e.preventDefault();onClose()}} onClose={onClose} onClick={e=>e.target===ref.current&&onClose()}>
     {step===1
       ?<form onSubmit={e=>{e.preventDefault();if(ok1){playTap();setStep(2)}}}>
@@ -34,20 +35,26 @@ export default function StartDialog({open,onClose,onStart,n,scaleW,m:ml}){
       :<form onSubmit={e=>{e.preventDefault();if(totalW>0){playSuccess();onStart({batch:b.trim(),m0:mv,w0:totalW});onClose()}}}>
         <div className="dh"><span className="ib" style={{'--tn':'var(--grn)'}}><Icon n="weight"/></span><h2>{t('d.wt')}</h2></div>
         <p className="mut">{t('d.wm250')}</p>
-        {hasScale&&<div style={{display:'flex',alignItems:'center',gap:8,marginTop:12}}>
-          <div className="in" style={{display:'flex',alignItems:'center',justifyContent:'space-between',flex:1}}><span>{t('d.lc')}</span><b>{f0(liveScoop)} g</b></div>
-          <button type="button" className="b gold" style={{minWidth:48,padding:'0 16px',fontSize:20,fontWeight:700}} disabled={!canAddScale} onClick={addScale} title={t('d.add')} aria-label={t('d.add')}>+</button>
-        </div>}
-        {overMax&&<p className="er-t" style={{marginTop:6}}>{t('d.over250')}</p>}
-        <label htmlFor="fw" style={{marginTop:12}}>{t('d.wman')}</label>
+        {hasScale&&<>
+          <label htmlFor="flc">{t('d.lc')}</label>
+          <div style={{display:'flex',alignItems:'center',gap:8}}>
+            <input id="flc" className="in" style={{flex:1}} value={f0(liveScoop)+' g'} readOnly/>
+            <button type="button" className="b gold" style={{minWidth:48,padding:'0 16px',fontSize:20,fontWeight:700}} disabled={!canAddScale} onClick={addScale} title={t('d.add')} aria-label={t('d.add')}>+</button>
+          </div>
+          {overMax&&<p className="er-t" style={{marginTop:6}}>{t('d.over250')}</p>}
+        </>}
+        <label htmlFor="fw">{t('d.wman')}</label>
         <div style={{display:'flex',alignItems:'center',gap:8}}>
           <input id="fw" className="in" style={{flex:1}} value={manW} onChange={e=>setManW(e.target.value)} inputMode="decimal" placeholder={t('d.wph')}/>
           <button type="button" className="b gold" style={{minWidth:48,padding:'0 16px',fontSize:20,fontWeight:700}} disabled={manNum<=0} onClick={addManual} title={t('d.add')} aria-label={t('d.add')}>+</button>
         </div>
         <div style={{marginTop:12,padding:'10px 12px',borderRadius:12,background:'rgba(255,255,255,.06)',border:'1px solid var(--ln)'}}>
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8}}>
             <span className="mut">{t('d.wtot')}</span>
-            <b style={{fontSize:20}}>{f0(totalW)} g</b>
+            <div style={{display:'flex',alignItems:'center',gap:8}}>
+              <b style={{fontSize:20}}>{f0(totalW)} g</b>
+              <button type="button" className="b stop sm" style={{minHeight:28,padding:'0 10px'}} onClick={resetAll}>{t('d.reset')}</button>
+            </div>
           </div>
           {parts.length>0&&<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:6,gap:8}}>
             <span className="mut" style={{fontSize:12}}>{parts.map(x=>f0(x)+' g').join(' + ')}</span>

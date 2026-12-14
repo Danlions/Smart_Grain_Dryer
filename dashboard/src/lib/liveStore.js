@@ -87,6 +87,10 @@ export function createLive({onAuth,onChange,readOnly=false}){
         const ps=[fb.patch('commands/'+DEV,{[HEAD[arg]]:on,ts:now})]
         if(run)ps.push(ev(c.id,on?'actuator_on':'actuator_off',now,{actuator:HEAD[arg]}))
         await Promise.all(ps);d.err=null;return}
+      if(type==='valve'){const on=Boolean(arg)
+        d.commands={...(d.commands||{}),valve:on,ts:now}
+        rebuild()
+        await fb.patch('commands/'+DEV,{valve:on,ts:now});d.err=null;return}
       if(type==='start'&&!run){
         const nid='S'+pad(1+Math.max(0,...sessionIds(d.sessions).map(i=>parseInt(i.slice(1),10)||0)))
         const sessObj={batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:null,end_weight_g:null,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})}

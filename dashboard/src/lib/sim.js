@@ -67,6 +67,7 @@ export function create(){
 export function act(S,type,arg){
   if(type==='mode'){if(S.mode===arg)return;S.mode=arg;if(arg==='auto'&&S.active&&!S.ov)S.h=S.f=S.d=true;log(S,arg==='auto'?'l.am':'l.mm')}
   if(type==='toggle'){S[arg]=!S[arg];log(S,S[arg]?'l.on':'l.off',{a:'act.'+arg})}
+  if(type==='valve'){const on=Boolean(arg);if(S.v!==on){S.v=on;log(S,on?'l.on':'l.off',{a:'act.v'})}}
   if(type==='conn'){S.off=!S.off;log(S,S.off?'l.co':'l.cn')}
   if(type==='sensor'){S.bad=!S.bad;log(S,S.bad?'l.sb':'l.sg')}
   if(type==='sensor1'){S.bad1=!S.bad1;log(S,S.bad1?'l.sb1':'l.sg1')}
