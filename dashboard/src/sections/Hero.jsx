@@ -7,6 +7,7 @@ import LineKey from '../components/LineKey'
 import {Duration,f0,f1} from '../lib/format'
 import {useT} from '../lib/i18n'
 import {Me,TG,hist,isStale,kOf,progress,remOf,weight} from '../lib/sim'
+import {mvOfKa} from '../lib/soilCal'
 // Angka prediksi sisa waktu. Animasi "proses" (tiga titik melompat bergantian) hanya muncul saat aktuator berubah
 // (heater/kipas/drum dinyalakan atau dimatikan, termasuk otomatis oleh mode atau pengaman suhu), karena saat itulah prediksi melompat.
 // Perubahan angka rutin tiap tick tidak memicunya. sig = gabungan status aktuator.
@@ -29,8 +30,13 @@ export default function Hero({S}){
   const pj=r?Array.from({length:25},(_,i)=>{const q=S.t+r*i/24;return[q,Me+(S.M-Me)*Math.exp(-(q-S.t)*k)]}):[]
   const xm=Math.max(S.t,ok&&r?S.t+r:S.t*1.4,0)
   const soilPts=S.live?S.H.filter(p=>p.soilMv!=null):[],hasSoil=soilPts.length>0
-  const sMin=hasSoil?Math.min(...soilPts.map(p=>p.soilMv)):0,sMax=hasSoil?Math.max(...soilPts.map(p=>p.soilMv)):0
-  const my0=hasSoil?Math.max(0,Math.floor(sMin/100)*100-100):10,my1=hasSoil?Math.max(my0+200,Math.ceil(sMax/100)*100):Math.max(35,Math.ceil(S.m0/5)*5)
+  // Mode live menggambar mV sensor. Target 14% dan proyeksi ML (dalam %) diubah ke mV dengan kalibrasi firmware pada suhu saat ini.
+  // Proyeksi digeser agar mulai tepat di mV terakhir; geseran mengecil ke nol sehingga ujungnya tetap jatuh di garis target.
+  const tgMv=hasSoil?mvOfKa(TG,S.T):null,lastMv=hasSoil?soilPts[soilPts.length-1].soilMv:null
+  const pjMv=hasSoil&&pj.length?(()=>{const d0=lastMv-mvOfKa(S.M,S.T);return pj.map(([q,m],i)=>[q,mvOfKa(m,S.T)+d0*(1-i/(pj.length-1))])})():[]
+  const mvs=hasSoil?[...soilPts.map(p=>p.soilMv),tgMv,...pjMv.map(q=>q[1])]:[]
+  const sMin=hasSoil?Math.min(...mvs):0,sMax=hasSoil?Math.max(...mvs):0
+  const my0=hasSoil?Math.max(0,Math.floor(sMin/100)*100-100):10,my1=hasSoil?Math.max(my0+200,Math.ceil((sMax+20)/100)*100):Math.max(35,Math.ceil(S.m0/5)*5)
   return <Card cls="s8" label={t('h.rem')}>
     <div className="hero"><Eta r={r} ok={ok} done={S.done} active={S.active} sig={''+S.h+S.f+S.d}/>
       <div className="stats"><div><span className="mut">{t('mo')}</span><b>{S.live&&S.H.length===0&&S.lastM==null?'—':f1(S.M)+'%'}</b><span className="mut">{t('tg')}</span></div>
@@ -42,8 +48,8 @@ export default function Hero({S}){
       {/* pegas: bar bergerak mulus ke nilai baru, jadi pembaruan tiap 3 detik terbaca sebagai gerak, bukan lompatan */}
       <motion.i initial={{width:'0%'}} animate={{width:pr+'%'}} transition={{type:'spring',stiffness:80,damping:20}}/></div>
     <Title icon="drop" tone="var(--gold)">{t(hasSoil?'mc.mv':'mc')}</Title>
-    <LineChart y0={my0} y1={my1} xmax={xm} label={t('mca')} hl={hasSoil?[]:[{v:TG,c:'var(--grn)'}]}
-      series={[{d:pj,c:'var(--gold)',da:'6 4',w:2,name:t('k.p'),unit:'%'},{d:hist(S,p=>hasSoil?p.soilMv:p.m),c:'var(--gold)',name:t('mo'),unit:hasSoil?'mV':'%',dec:hasSoil?0:1}]}/>
+    <LineChart y0={my0} y1={my1} xmax={xm} label={t('mca')} hl={[{v:hasSoil?tgMv:TG,c:'var(--grn)'}]}
+      series={[{d:hasSoil?pjMv:pj,c:'var(--gold)',da:'6 4',w:2,name:t('k.p'),unit:hasSoil?'mV':'%',dec:hasSoil?0:1},{d:hist(S,p=>hasSoil?p.soilMv:p.m),c:'var(--gold)',name:t('mo'),unit:hasSoil?'mV':'%',dec:hasSoil?0:1}]}/>
     <div className="lg"><LineKey c="var(--gold)">{t('k.m')}</LineKey><LineKey c="var(--gold)" da="6 4" w={2}>{t('k.p')}</LineKey><LineKey c="var(--grn)" da="5 4" w={2}>{t('k.t')}</LineKey></div>
   </Card>
 }
