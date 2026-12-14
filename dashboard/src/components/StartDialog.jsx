@@ -1,4 +1,4 @@
-import {useRef,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import Icon from './Icon'
 import useModal from '../lib/useModal'
 import {useT} from '../lib/i18n'
@@ -8,7 +8,8 @@ import {playSuccess,playTap,playWarn} from '../lib/sound'
 const MAX_SCOOP=250,MAX_TOTAL=1000
 // <dialog> bawaan browser: fokus terkunci di dalam dan tombol Esc menutup, tanpa kode tambahan.
 export default function StartDialog({open,onClose,onStart,onValve,onTare,n,scaleW,m:ml}){
-  const t=useT(),ref=useRef(),[b,setB]=useState(''),[m,setM]=useState(''),[manW,setManW]=useState(''),[parts,setParts]=useState([])
+  const t=useT(),ref=useRef(),valveTimer=useRef(null),[b,setB]=useState(''),[m,setM]=useState(''),[manW,setManW]=useState(''),[parts,setParts]=useState([])
+  useEffect(()=>()=>{if(valveTimer.current)clearTimeout(valveTimer.current)},[])
   useModal(ref,open,()=>{setB('B'+pad(n+1));setM(ml!=null?String(Math.round(ml*10)/10):'');setManW('');setParts([])})
   const mv=parseFloat(String(m).replace(',','.')),badM=m!==''&&!(mv>=10&&mv<=35),ok1=mv>=10&&mv<=35&&b.trim()
   const hasScale=scaleW!=null
@@ -23,8 +24,13 @@ export default function StartDialog({open,onClose,onStart,onValve,onTare,n,scale
   const totalW=parts.length>0?partsTotal:(manOverMax?0:manNum)
   const overTotal=(hasScale&&liveScoop>0&&!overMax&&partsTotal+liveScoop>MAX_TOTAL)||(manNum>0&&!manOverMax&&partsTotal+manNum>MAX_TOTAL)||partsTotal>MAX_TOTAL
   const ok=Boolean(ok1&&totalW>0&&totalW<=MAX_TOTAL)
-  const addScale=()=>{if(!canAddScale)return;playTap();setParts(p=>[...p,liveScoop]);onValve&&onValve(true)}
-  const addManual=()=>{if(!canAddManual)return;playTap();setParts(p=>[...p,manNum]);setManW('');onValve&&onValve(true)}
+  const openThenCloseValve=()=>{
+    onValve&&onValve(true)
+    if(valveTimer.current)clearTimeout(valveTimer.current)
+    valveTimer.current=setTimeout(()=>{valveTimer.current=null;onValve&&onValve(false)},15000)
+  }
+  const addScale=()=>{if(!canAddScale)return;playTap();setParts(p=>[...p,liveScoop]);openThenCloseValve()}
+  const addManual=()=>{if(!canAddManual)return;playTap();setParts(p=>[...p,manNum]);setManW('');openThenCloseValve()}
   const resetAll=()=>{playWarn();onTare&&onTare()}
   return <dialog ref={ref} className="dlg" onCancel={e=>{e.preventDefault();onClose()}} onClose={onClose} onClick={e=>e.target===ref.current&&onClose()}>
     <form onSubmit={e=>{e.preventDefault();if(ok){playSuccess();onStart({batch:b.trim(),m0:mv,w0:totalW});onClose()}}}>

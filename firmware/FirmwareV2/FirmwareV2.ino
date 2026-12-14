@@ -838,16 +838,29 @@ void tulisRelay(int pin, bool on) {
   if (pin >= 0) digitalWrite(pin, (on != RELAY_ACTIVE_LOW) ? HIGH : LOW);
 }
 
-// Heater/fan/motor: auto = semua hidup selama sesi jalan, manual = ikut commands (termasuk saat live session).
-// Pemanas selalu dimatikan bila terlalu panas atau tidak ada SHT31 yang terbaca.
+// Heater/fan/motor: auto = heater & fan hidup selama sesi jalan, motor drum siklus 5 menit nyala / 5 menit mati.
+// Manual = ikut commands (termasuk saat live session). Pemanas selalu dimatikan bila terlalu panas atau tidak ada SHT31.
 void terapkanAktuator() {
+  static bool motorSiklusAktif = false;
+  static unsigned long motorSiklusMulai = 0;
+  const unsigned long DRUM_ON_MS  = 5UL * 60UL * 1000UL;
+  const unsigned long DRUM_OFF_MS = 5UL * 60UL * 1000UL;
+
   bool aktif = sesiAktif || cmdManual;
   bool man   = cmdManual;
   // Pemanas mati juga bila Firebase tidak merespons > 30 detik (perintah dashboard tak bisa dipantau)
   bool cloudHidup = (millis() - cloudOkMs) < CLOUD_TIMEOUT_MS;
   aktHeater = aktif && (man ? cmdHeater : true) && !overheat && !pemerataan && data.jumlahOK > 0 && cloudHidup;
   aktFan    = aktif && (man ? cmdFan    : true);
-  aktMotor  = aktif && (man ? cmdMotor  : true);
+
+  if (sesiAktif && !man) {
+    if (!motorSiklusAktif) { motorSiklusAktif = true; motorSiklusMulai = millis(); }
+    aktMotor = ((millis() - motorSiklusMulai) % (DRUM_ON_MS + DRUM_OFF_MS)) < DRUM_ON_MS;
+  } else {
+    motorSiklusAktif = false;
+    aktMotor = aktif && (man ? cmdMotor : true);
+  }
+
   tulisRelay(RELAY_HEATER, aktHeater);
   tulisRelay(RELAY_FAN,    aktFan);
   tulisRelay(RELAY_MOTOR,  aktMotor);
