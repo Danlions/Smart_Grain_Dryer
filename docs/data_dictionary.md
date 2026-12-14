@@ -2,7 +2,7 @@
 
 Skema Firebase Realtime Database proyek Smart Grain Dryer. Contoh bentuk ada di `database/contoh_struktur_database.json`.
 
-Konvensi: kolom bertanda *(usulan)* belum disepakati dengan tim hardware dan ML. Timestamp memakai Unix epoch detik (UTC) dari ESP32 yang sinkron NTP *(usulan)*.
+Dokumen ini mengikuti implementasi akhir (firmware `FirmwareV2`, dashboard, dan `ml/infer.py`). Timestamp memakai Unix epoch detik (UTC) dari ESP32 yang sinkron NTP.
 
 ## Jalur data
 
@@ -14,8 +14,7 @@ Konvensi: kolom bertanda *(usulan)* belum disepakati dengan tim hardware dan ML.
 | `events/{session_id}/{id}` | ESP32, dashboard | Dashboard | Log kejadian |
 | `device_status/{device_id}` | ESP32 | Dashboard | Status online perangkat |
 | `active_session` | Dashboard | ESP32 | Id sesi yang sedang berjalan. Tanpa nilai, ESP32 tidak mencatat data |
-| `commands/{device_id}` | Dashboard | ESP32 | Perintah mode dan aktuator *(usulan)* |
-| `moisture_pct` | % | number | 0 sampai 100 | *(usulan)* Kadar air langsung dari sensor, bila terpasang. Opsional |
+| `commands/{device_id}` | Dashboard | ESP32 | Perintah mode dan aktuator |
 
 ## sessions
 
@@ -31,14 +30,14 @@ Satu sesi = satu proses pengeringan penuh, dari gabah dimasukkan sampai berat ta
 | `mode` | - | string | `automatic`, `manual` | Mode kontrol |
 | `target_weight_g` | g | number | > 0 | Berat target, dihitung dashboard saat sesi dimulai |
 | `start_time` | detik | number | epoch | Waktu sesi dimulai |
-| `end_time` | detik | number | epoch | Waktu sesi berakhir (selesai atau dihentikan). Diisi ESP32/skrip ML saat berat target tercapai, atau dashboard saat dihentikan manual |
-
+| `end_time` | detik | number | epoch | Waktu sesi berakhir (selesai atau dihentikan) |
+| `end_weight_g` | g | number | > 0 | Berat akhir hasil timbang setelah sesi selesai |
 | `dry_source_g` | g | number | > 0 | *(opsional)* Gabah kering sebelum dibasahi. Bila ada, `initial_moisture_pct = 1 − dry_source_g × (1 − 0,12) / initial_weight_g` (M0 12% = EMC ruangan) |
 | `weighings/{stop_time}` | - | object | - | Timbang manual, ditulis dashboard. Lihat di bawah |
 | `next_weigh_at` | detik | epoch | - | Jam timbang berikutnya, ditulis dashboard tiap log timbang berubah. Kosong saat sedang menimbang atau sesi berakhir. Dibaca `notifikasi/kalender_timbang.gs` |
 | `notes/{id}` | - | object | - | Catatan kejadian dari penjaga: `ts` (epoch), `text`, `by` |
 
-Turunan: `berat_target_g = berat_awal x (1 - KA_awal) / (1 - 0,14)`. Sesi selesai saat berat gabah mencapai `berat_target_g`. Hanya sesi berstatus `done` yang dipakai untuk training.
+Turunan di dashboard: `target_weight_g = berat_awal x (1 - KA_awal) / (1 - 0,14)` (acuan kadar air 14%). Untuk ML, target yang dipakai adalah **susut 3,5% dari berat awal** (`berat_awal x 0,965`), karena sensor kadar air jenuh sebelum 14% tercapai. Label dihitung dari berat awal dan `end_weight_g`.
 
 ### sessions/{session_id}/weighings/{stop_time}
 
@@ -59,26 +58,25 @@ Dashboard menandai sesi `done` saat penjaga menekan Selesaikan sesi dan berat ti
 |---|---|---|---|---|
 | `temp_1`, `temp_2`, `temp_3` | °C | number | 0 sampai 100 | Suhu dari tiga sensor SHT31 |
 | `rh_1`, `rh_2`, `rh_3` | % | number | 0 sampai 100 | Kelembapan udara dari tiga sensor SHT31 |
-| `lux` | lx | number | >= 0 | Intensitas cahaya. **Opsional**: sensor belum diputuskan tim. Firebase tidak menyimpan `null`, jadi key ini bisa tidak ada |
-| `weight_g` | g | number | 0 sampai kapasitas load cell | Berat gabah saat ini |
+| `soil_mv` | mV | number | 0 sampai 3300 | Tegangan sensor kadar air kapasitif (median 25 sampel) |
+| `soil_pct` | % | number | 0 sampai 100 | Kadar air menurut kalibrasi firmware. Hanya ditulis bila valid; tidak dipakai ML karena sensor jenuh |
 | `rpm` | rpm | number | >= 0 | Kecepatan putaran drum |
 | `heater_on`, `fan_on`, `motor_on` | - | boolean | true/false | Status aktuator |
-| `sensor_status` | - | string | `OK`, `SHT_FAIL`, `LOADCELL_FAIL` *(usulan)* | Validitas sensor. Selain `OK`, pembacaan dianggap tidak valid |
+| `sensor_status` | - | string | `OK`, `SHT_FAIL` | Validitas SHT31. `SHT_FAIL` bila ada SHT31 yang gagal dibaca; nilai sensor itu tidak dikirim |
 
-Kunci tiap pembacaan adalah timestamp (epoch detik). Interval kirim yang diasumsikan dashboard: 3 detik. Data dianggap **kedaluwarsa** bila lebih dari 9 detik.
+Kunci tiap pembacaan adalah timestamp (epoch detik). ESP32 membaca sensor tiap 1 detik dan mengirim rata-ratanya tiap 15 detik. Berat tidak dikirim selama sesi karena load cell hanya ada di hopper. Tanpa sesi berjalan, data dikirim ke `readings/LIVE`.
 
 ## predictions
 
 | Kolom | Satuan | Tipe | Rentang valid | Arti |
 |---|---|---|---|---|
-| `remaining_time_min` | menit | number | >= 0 | Prediksi sisa waktu pengeringan (keluaran model regresi) |
-| `est_moisture_pct` | % | number | 0 sampai 100 | Estimasi kadar air saat ini. Rumus dari berat, bukan hasil ML |
-| `progress_pct` | % | number | 0 sampai 100 | Progress menuju kadar air target. Rumus, bukan ML |
-| `recommended_temp_c` | °C | number | 0 sampai 60 | *(usulan)* Rekomendasi suhu heater dari ML. Opsional, bergantung keputusan tim ML |
-| `model_version` | - | string | - | Versi model yang menghasilkan prediksi |
-| `based_on_reading_ts` | detik | number | - | *(usulan)* Timestamp pembacaan yang dipakai, untuk mendeteksi prediksi lama |
+| `remaining_time_min` | menit | number | >= 0 | Prediksi sisa waktu sampai susut 3,5% (keluaran model regresi) |
+| `predicted_final_weight_g` | g | number | > 0 | Berat saat target tercapai: berat awal x 0,965. Hitungan, bukan tebakan model |
+| `target_reached` | - | boolean | true/false | `true` bila sisa waktu <= 0,5 menit |
+| `model_version` | - | string | - | Versi model, misalnya `LR-scaled-A-20261214` |
+| `based_on_reading_ts` | detik | number | - | Timestamp pembacaan yang dipakai. Dashboard hanya menampilkan prediksi yang dibuat dari pembacaan paling lama 60 detik sebelum pembacaan terakhir, dengan data ESP32 berumur paling lama 45 detik |
 
-Rumus: `KA_sekarang = 1 - berat_awal x (1 - KA_awal) / berat_sekarang`; `progress = (KA_awal - KA_sekarang) / (KA_awal - 14) x 100`.
+Dashboard juga menghitung prediksi yang sama langsung di browser (`dashboard/src/lib/mlPredict.js`); `predictions/` dari `ml/infer.py` dipakai sebagai cadangan.
 
 ## events
 
@@ -98,10 +96,10 @@ Jenis `type` yang dikenali dashboard: `session_start`, `session_stop`, `mode_aut
 |---|---|---|
 | `online` | boolean | Perangkat terhubung |
 | `last_seen` | number | Waktu terakhir perangkat mengirim data (epoch detik). Perlu ditulis berkala meski tidak ada sesi aktif |
-| `weight_g` | number | *(usulan)* Berat load cell saat ini, ditulis terus agar dashboard bisa mengisi berat awal saat sesi baru dimulai |
-| `moisture_pct` | number | *(usulan)* Kadar air gabah dari sensor (%), ditulis berkala. Dashboard memakainya untuk mengisi kadar air awal otomatis |
+| `weight_g` | number | Berat load cell di hopper, ditulis saat tidak ada sesi berjalan agar dashboard bisa mengisi berat awal |
+| `moisture_pct` | number | Kadar air menurut kalibrasi firmware (%), hanya bila valid |
 
-## commands/{device_id} *(usulan)*
+## commands/{device_id}
 
 Ditulis dashboard, dibaca ESP32. Interlock keselamatan tetap lokal dan **tidak boleh** bergantung pada jalur ini.
 
@@ -116,11 +114,12 @@ Saat sesi dihentikan dari dashboard, perintah `heater`, `fan`, dan `motor` diisi
 
 ## Label untuk training
 
-`sisa_waktu_menit` **tidak ditulis ke Firebase**. Nilainya dihitung saat ekspor CSV, setelah sesi selesai: `waktu_selesai - waktu_baris`. Hanya sesi `done` yang diberi label. Kolom CSV ekspor dashboard: `session_id, batch, waktu_menit, suhu_1_c, suhu_2_c, suhu_3_c, rh_rata_pct, berat_g, kadar_air_pct, sisa_waktu_menit, dipakai_training`.
+Label tidak ditulis ke Firebase. Notebook menghitung label setelah sesi selesai: berat target = berat awal x 0,965, kurva berat model Lewis dicocokkan ke berat awal dan berat akhir, lalu `sisa_menit = jam_selesai - menit` (waktu pengeringan efektif, jeda alat mati tidak dihitung). Rincian di `ml/UAS_ML_Kelompok3.ipynb`.
 
-## Hal yang belum konsisten (perlu disamakan)
+Kolom CSV ekspor dashboard (menu Riwayat): `session_id, batch, berat_awal_g, berat_akhir_g, start_time, timestamp_detik, waktu_detik, temp_1..3, rh_1..3, soil_mv, rpm, heater_on, fan_on, motor_on, sensor_status, sisa_waktu_detik`. Kolom `sisa_waktu_detik` dihitung sampai sesi dimatikan, jadi **tidak** dipakai sebagai label.
 
-1. **Nama kolom.** Diputuskan: **database memakai bahasa Inggris** (`temp_1`, `weight_g`), dashboard menerjemahkannya. File CSV ekspor tetap memakai nama Indonesia (`suhu_1_c`, `berat_g`) karena itu format untuk tim ML; `export_sessions.py` sudah disesuaikan.
-2. **Nilai status dan mode.** Database: `status` = `run`/`done`/`stop`, `mode` = `automatic`/`manual`. Dashboard menerjemahkan `automatic` ke `auto` secara internal.
-3. **Kapasitas load cell.** Daftar komponen mencatat load cell 1 kg, sedangkan simulasi dashboard memakai contoh berat awal 1.420 g. Pastikan massa gabah dan beban drum sesuai kapasitas sensor, dan tetapkan prosedur tare.
-4. **Sensor cahaya.** Belum diputuskan. Kolom `lux` tetap opsional sampai ada keputusan.
+## Konvensi
+
+- Database memakai nama kolom bahasa Inggris (`temp_1`, `weight_g`); dashboard menerjemahkannya.
+- `status` sesi: `run`/`done`/`stop`; `mode`: `automatic`/`manual`.
+- Load cell 1 kg hanya dipakai di hopper, dengan penimbangan bertahap maksimal 250 g sekali timbang.

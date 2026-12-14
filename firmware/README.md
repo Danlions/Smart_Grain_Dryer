@@ -1,29 +1,39 @@
 # Firmware ESP32-S3
 
-Draf kebutuhan untuk tim hardware. Ubah sesuai keputusan tim.
+Firmware final ada di `FirmwareV2/FirmwareV2.ino` (PlatformIO, `platformio.ini`). `Firmware.ino` adalah versi awal dan tidak dipakai lagi.
 
-## Komponen (dari daftar komponen)
+## Komponen dan pin
 
-SHT31 (tiga unit), load cell 1 kg, speed sensor, motor DC + driver, heater, kipas, LCD, ESP32-S3.
+| Komponen | Pin / antarmuka |
+|---|---|
+| SHT31 #1, #2, #3 (alamat 0x44) | #1 SDA 8 / SCL 9 (Wire); #2 SDA 17 / SCL 18 dan #3 SDA 1 / SCL 2 bergantian di Wire1 |
+| Sensor kadar air kapasitif | ADC GPIO 5, median 25 sampel |
+| Load cell 1 kg + HX711 | DT GPIO 15, SCK GPIO 16 (hanya di hopper, tidak menimbang drum yang berputar) |
+| Speed sensor | GPIO 21 (interrupt), 20 pulsa per putaran sebagai nilai awal, dapat dikalibrasi |
+| Relay heater, relay kipas | GPIO 40, GPIO 41 (aktif LOW) |
+| Servo katup hopper, limit switch | GPIO 42 (PWM 50 Hz), GPIO 39 |
+| LCD TFT ILI9341 + sentuh XPT2046 | CS 10, DC 14, RST 4, MOSI 11, SCK 12, MISO 13, TOUCH_CS 6, IRQ 7 |
 
-**Perhatian:** SHT31 hanya punya dua alamat I2C (0x44 dan 0x45). Tiga sensor dalam satu jalur butuh multiplexer (misalnya TCA9548A) atau jalur I2C terpisah. Daftar komponen saat ini belum memuat multiplexer.
+Tiga SHT31 memakai alamat yang sama, jadi dipasang di dua jalur I2C dan sensor #2/#3 dibaca bergantian. Offset kalibrasi suhu terhadap termometer acuan: −1,41; −1,43; −1,24 °C.
 
-## Yang harus dilakukan firmware
+Kalibrasi sensor kadar air (27 °C): 1.924 mV = 30%, 2.050 mV = 24%, 2.197 mV = 14%, koreksi suhu 3,52 mV/°C. Sensor ini jenuh di ±2.255–2.269 mV saat drum panas, sehingga pembacaan "14%" tidak andal dan tidak dipakai sebagai label ML.
 
-1. Membaca sensor dan mengirim pembacaan ke `readings/{session_id}/{timestamp}` sesuai `../docs/data_dictionary.md`. Interval 3 detik (asumsi dashboard).
-2. Menandai `sensor_status` selain `OK` saat sensor gagal, dan menerapkan kondisi aman.
-3. Menulis `device_status/{device_id}` (`online`, `last_seen`, `weight_g`) secara berkala, juga saat tidak ada sesi aktif.
-4. Membaca `commands/{device_id}` (mode dan aktuator) yang ditulis dashboard, dan menulis ke `events/{session_id}` untuk `done`, `overheat`, `connection_lost`.
-5. Saat berat target tercapai, mengisi `sessions/{id}/status = "done"` dan `end_time` (atau skrip ML yang melakukannya; sepakati siapa).
-6. Hanya mencatat data saat `active_session` terisi, dengan `session_id` tersebut.
-7. Sinkron waktu lewat NTP (timestamp epoch detik).
+## Alur kerja
 
-## Keselamatan (lokal, tanpa bergantung internet atau ML)
+Dua task FreeRTOS:
 
-- Pemutusan heater saat suhu melewati ambang. Simulasi dashboard memakai 60 °C sebagai contoh; **nilai final ditentukan tim**.
-- Saat WiFi putus, kontrol lokal tetap berjalan dan tidak menunggu cloud.
+- **Data (tiap 15 detik):** sensor dibaca tiap 1 detik lalu dirata-rata. Rata-rata dikirim dengan HTTPS PUT ke `readings/{sid}/{epoch}` saat sesi berstatus `run`, atau ke `readings/LIVE` saat tidak ada sesi. `device_status/esp32_1` (`online`, `last_seen`, `weight_g`, `moisture_pct`) ikut diperbarui. Event `overheat` dan `done` ditulis ke `events/{sid}`.
+- **Aktuator (tiap 2 detik):** membaca `active_session`, `sessions/{sid}`, dan `commands/esp32_1`, lalu mengatur relay.
+
+Login Firebase Authentication memakai akun perangkat dan diperbarui tiap 50 menit. Waktu disinkronkan lewat NTP (timestamp epoch detik).
+
+## Keselamatan (lokal, tidak bergantung internet atau ML)
+
+- Heater mati bila suhu di atas 60 °C, boleh menyala lagi setelah di bawah 55 °C.
+- Heater mati bila 30 detik tanpa balasan Firebase.
+- SHT31 yang gagal dibaca ditandai `sensor_status = SHT_FAIL` dan nilainya tidak dikirim.
 - Sumber daya DC di bawah 12 V.
 
 ## Kredensial
 
-Jangan menulis API key atau password di kode yang di-commit. Pakai file konfigurasi terpisah yang diabaikan `.gitignore` (misalnya `secrets.h`).
+Salin `secrets.h.example` menjadi `secrets.h` lalu isi WiFi dan akun Firebase. `secrets.h` diabaikan `.gitignore`, jangan di-commit.

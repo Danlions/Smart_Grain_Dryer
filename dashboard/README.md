@@ -29,10 +29,10 @@ Tanpa konfigurasi, dashboard berjalan dalam **mode simulasi**. Untuk memakai dat
 
 1. Salin `.env.example` menjadi `.env`, isi `VITE_FIREBASE_API_KEY` dan `VITE_FIREBASE_DB_URL`, lalu jalankan ulang `npm run dev`.
 2. Buka dashboard dan login memakai akun Firebase Authentication khusus dashboard (email dan kata sandi diketik di halaman login, tidak ditulis di berkas).
-3. Dashboard mengambil data tiap 3 detik: `sessions`, `readings`, `predictions`, `events`, `device_status`, dan `commands`. Skema: `../docs/data_dictionary.md`.
+3. Dashboard mengambil data tiap 15 detik (sama dengan interval kirim ESP32): `sessions`, `readings`, `predictions`, `events`, `device_status`, dan `commands`. Skema: `../docs/data_dictionary.md`.
 
 Hal yang berbeda dari simulasi:
-- **Prediksi sisa waktu dan rekomendasi suhu berasal dari database** (ditulis skrip ML ke `predictions`), bukan dihitung di dashboard. Prediksi yang tidak berasal dari pembacaan terkini disembunyikan, bukan ditampilkan seolah baru.
+- **Prediksi sisa waktu dihitung langsung di dashboard** dengan model final (`src/lib/mlPredict.js` + `mlModel.json`, hasil sama dengan `ml/infer.py`). `predictions/` dari skrip ML hanya dipakai bila hitungan lokal tidak bisa dibuat. Prediksi yang tidak berasal dari pembacaan terkini disembunyikan, bukan ditampilkan seolah baru.
 - Kadar air dan progress dihitung dari berat (rumus), bukan ML.
 - Tombol Mulai/Hentikan sesi, mode, dan aktuator menulis ke `sessions`, `active_session`, `commands/esp32_1`, dan `events`. **Firmware harus membaca `active_session` dan `commands/esp32_1`**, dan sesi selesai harus ditandai `status: "done"` beserta `end_time` oleh ESP32 atau skrip ML (dashboard tidak menandainya).
 - Panel uji skenario (putus koneksi, sensor rusak, paksa overheating) hanya ada di simulasi.
