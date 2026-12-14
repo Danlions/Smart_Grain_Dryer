@@ -24,7 +24,7 @@ export default function StartDialog({open,onClose,onStart,onValve,onTare,n,scale
   const overTotal=(hasScale&&liveScoop>0&&!overMax&&partsTotal+liveScoop>MAX_TOTAL)||(manNum>0&&!manOverMax&&partsTotal+manNum>MAX_TOTAL)||partsTotal>MAX_TOTAL
   const addScale=()=>{if(!canAddScale)return;playTap();setParts(p=>[...p,liveScoop]);onValve&&onValve(true)}
   const addManual=()=>{if(!canAddManual)return;playTap();setParts(p=>[...p,manNum]);setManW('');onValve&&onValve(true)}
-  const resetAll=()=>{playWarn();setParts([]);setManW('');onValve&&onValve(false);onTare&&onTare()}
+  const resetAll=()=>{playWarn();onTare&&onTare()}
   return <dialog ref={ref} className="dlg" onCancel={e=>{e.preventDefault();onClose()}} onClose={onClose} onClick={e=>e.target===ref.current&&onClose()}>
     {step===1
       ?<form onSubmit={e=>{e.preventDefault();if(ok1){playTap();setStep(2)}}}>
