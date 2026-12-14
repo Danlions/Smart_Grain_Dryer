@@ -33,8 +33,8 @@ export default function SessionBar({S,act}){
           ?<Toggle className="b go" onClick={()=>setStopMode('finish')}>{t('ss.finNow')}</Toggle>
           :!paused&&<Toggle className="b go" onClick={()=>setDlg(true)}>{t('ss.new')}</Toggle>}</div>}</div>
     {!noSession&&S.active&&<p className="mut" style={{marginTop:8}}>{t('ss.hint')}</p>}</Card>
-    {!noSession&&<StopDialog open={Boolean(stopMode)&&S.active} S={S} done={stopMode==='finish'} m={fin?nx.m:null} onClose={()=>setStopMode(null)} onPause={()=>act('pause')} onStop={endW=>act('stop',{done:stopMode==='finish',endW})}/>}
+    {!noSession&&<StopDialog open={Boolean(stopMode)&&S.active} S={S} done={stopMode==='finish'} m={fin?nx.m:null} onClose={()=>setStopMode(null)} onPause={()=>act('pause')} onStop={()=>act('stop',{done:stopMode==='finish'})}/>}
     <ClearDialog open={clrDlg&&!S.active&&!paused} onClose={()=>setClrDlg(false)} onClearLive={()=>act('clear_live')} hasLive={hasLive}/>
     <EndWeightDialog session={ewSess} onClose={()=>setEwSess(null)} onSave={(id,w)=>act('set_end_weight',{id,w})}/>
-    <StartDialog open={dlg} n={S.ss.length} w={S.live?S.lastW:undefined} m={S.live?S.lastM:S.simM} onClose={()=>setDlg(false)} onStart={a=>act('start',a)}/></>
+    <StartDialog open={dlg} n={S.ss.length} scaleW={S.live?S.scaleW:undefined} m={S.live?S.lastM:S.simM} onClose={()=>setDlg(false)} onStart={a=>act('start',a)}/></>
 }
