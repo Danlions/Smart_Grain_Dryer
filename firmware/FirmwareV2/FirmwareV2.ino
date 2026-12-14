@@ -570,8 +570,14 @@ void infoTimbangan() {
                 faktor, scale.get_offset(), raw, raw - scale.get_offset());
 }
 
+volatile bool perintahTare = false;
+
 // Dipanggil terus di loop, tidak menunggu HX711
 void bacaBerat() {
+  if (perintahTare) {
+    perintahTare = false;
+    if (hxOK) tare();
+  }
   if (!hxOK || !scale.is_ready()) return;
 
   float g = scale.get_units(1);
@@ -1025,6 +1031,11 @@ void aktuatorCycle() {
   int valve = (c["valve"] | false) ? 1 : 0;
   if (valveLalu != -1 && valve != valveLalu) perintahKatup = valve ? 1 : 2;
   valveLalu = valve;
+
+  if (c["tare"] | false) {
+    perintahTare = true;
+    fbRequest(clientAkt, "PATCH", String("commands/") + DEVICE_ID, "{\"tare\":false}", nullptr);
+  }
 
   cmdManual = c["mode"] == "manual";
   if (run) {
