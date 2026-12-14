@@ -89,24 +89,27 @@ export function createLive({onAuth,onChange,readOnly=false}){
         if(run)ps.push(fb.patch('sessions/'+c.id,{mode:m}),ev(c.id,'mode_'+arg,now))
         await Promise.all(ps);d.err=null;return}
       if(type==='toggle'&&HEAD[arg]){const on=!S[arg]
-        d.commands={...(d.commands||{}),[HEAD[arg]]:on,ts:now}
+        const extra=arg==='v'?{valve_ts:Math.max(now,(d.commands?.valve_ts||0)+1)}:{}
+        d.commands={...(d.commands||{}),[HEAD[arg]]:on,...extra,ts:now}
         rebuild()
-        const ps=[fb.patch('commands/'+DEV,{[HEAD[arg]]:on,ts:now})]
+        const ps=[fb.patch('commands/'+DEV,{[HEAD[arg]]:on,...extra,ts:now})]
         if(run)ps.push(ev(c.id,on?'actuator_on':'actuator_off',now,{actuator:HEAD[arg]}))
         await Promise.all(ps);d.err=null;return}
       if(type==='valve'){const on=Boolean(arg)
-        d.commands={...(d.commands||{}),valve:on,ts:now}
+        const vts=Math.max(now,(d.commands?.valve_ts||0)+1)
+        d.commands={...(d.commands||{}),valve:on,valve_ts:vts,ts:now}
         rebuild()
-        await fb.patch('commands/'+DEV,{valve:on,ts:now});d.err=null;return}
+        await fb.patch('commands/'+DEV,{valve:on,valve_ts:vts,ts:now});d.err=null;return}
       if(type==='watch_scale'){
         if(arg){if(!scaleTimer){pollScale();scaleTimer=setInterval(pollScale,1000)}}
         else if(scaleTimer){clearInterval(scaleTimer);scaleTimer=null}
         return}
       if(type==='tare'){
-        d.commands={...(d.commands||{}),tare:true,ts:now}
+        const tts=Math.max(now,(d.commands?.tare_ts||0)+1)
+        d.commands={...(d.commands||{}),tare:null,tare_ts:tts,ts:now}
         if(d.device)d.device={...d.device,weight_g:0}
         rebuild()
-        await fb.patch('commands/'+DEV,{tare:true,ts:now});d.err=null;return}
+        await fb.patch('commands/'+DEV,{tare:null,tare_ts:tts,ts:now});d.err=null;return}
       if(type==='start'&&!run){
         const nid='S'+pad(1+Math.max(0,...sessionIds(d.sessions).map(i=>parseInt(i.slice(1),10)||0)))
         const sessObj={batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:null,end_weight_g:null,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})}

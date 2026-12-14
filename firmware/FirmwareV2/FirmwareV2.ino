@@ -1026,15 +1026,28 @@ void aktuatorCycle() {
   JsonDocument c;
   deserializeJson(c, out);
 
-  // commands/esp32_1/valve: true = buka, false = tutup (hanya saat nilainya berubah)
-  static int valveLalu = -1;
-  int valve = (c["valve"] | false) ? 1 : 0;
-  if (valveLalu != -1 && valve != valveLalu) perintahKatup = valve ? 1 : 2;
-  valveLalu = valve;
+  // commands/esp32_1/valve: true = buka, false = tutup (atau saat valve_ts berubah)
+  static int  valveLalu   = -1;
+  static long valveTsLalu = -1;
+  int  valve   = (c["valve"] | false) ? 1 : 0;
+  long valveTs = c["valve_ts"] | 0L;
+  if (valveLalu == -1) {
+    valveLalu   = valve;
+    valveTsLalu = valveTs;
+  } else if (valve != valveLalu || (valveTs != 0 && valveTs != valveTsLalu)) {
+    valveLalu   = valve;
+    valveTsLalu = valveTs;
+    perintahKatup = valve ? 1 : 2;
+  }
 
-  if (c["tare"] | false) {
+  // commands/esp32_1/tare_ts: hanya tare sekali setiap tare_ts baru dari dashboard
+  static long tareTsLalu = -1;
+  long tareTs = c["tare_ts"] | 0L;
+  if (tareTsLalu == -1) {
+    tareTsLalu = tareTs;
+  } else if (tareTs != 0 && tareTs != tareTsLalu) {
+    tareTsLalu = tareTs;
     perintahTare = true;
-    fbRequest(clientAkt, "PATCH", String("commands/") + DEVICE_ID, "{\"tare\":false}", nullptr);
   }
 
   cmdManual = c["mode"] == "manual";
