@@ -1060,6 +1060,7 @@ void aktuatorCycle() {
 
 void aktuatorTask(void*) {
   unsigned long terakhir = 0;
+  unsigned long terakhirBerat = 0;
   for (;;) {
     vTaskDelay(100 / portTICK_PERIOD_MS);
 
@@ -1079,6 +1080,13 @@ void aktuatorTask(void*) {
         vTaskDelay(5000 / portTICK_PERIOD_MS);
         continue;
       }
+    }
+
+    if (!sesiAktif && hxOK && millis() - terakhirBerat >= 1000) {
+      terakhirBerat = millis();
+      float bw = (fabs(beratSaring) < 0.5f) ? 0.0f : beratSaring;
+      String wb = String("{\"weight_g\":") + String(r1(bw), 1) + "}";
+      fbRequest(clientAkt, "PATCH", String("device_status/") + DEVICE_ID, wb, nullptr);
     }
 
     if (millis() - terakhir < AKT_MS) continue;
@@ -1147,7 +1155,7 @@ bool dataCycle() {
     kosongkanRataRata();   // jendela rata-rata berikutnya mulai dari nol
 
     // ESP hanya mengirim berat awal (sebelum sesi dimulai); berat selama pengeringan memakai prediksi model ML
-    if (s.hx && !run) ds["weight_g"] = r1(d.berat);
+    if (s.hx && !run) ds["weight_g"] = r1((fabs(beratSaring) < 0.5f) ? 0.0f : beratSaring);
     if (d.soilValid) ds["moisture_pct"] = r1(d.soilPersen);
 
     // Event overheat (sekali per kejadian)

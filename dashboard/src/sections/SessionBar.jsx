@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import Card from '../components/Card'
 import Title from '../components/Title'
 import Toggle from '../components/Toggle'
@@ -17,6 +17,11 @@ export default function SessionBar({S,act}){
   const disp=!noSession?c:paused,hasDisp=Boolean(disp)
   const hasLive=Boolean(S.hasLive||(!S.active&&S.H.length>0))
   const canEditEw=hasDisp&&!S.ro&&(disp.st==='done'||disp.st==='stop')
+  useEffect(()=>{
+    if(!dlg)return
+    act('watch_scale',true)
+    return()=>act('watch_scale',false)
+  },[dlg])
   return <><Card cls="s12" label={t('ss.t',{id:hasDisp?disp.id:'—'})}>
     <div className="sb"><div><Title icon="layers" tone="var(--grn)" style={{margin:0}}>{t('ss.t',{id:hasDisp?disp.id:'—'})}</Title><p className="mut">{hasDisp?t('ss.b',{b:disp.batch}):t('ss.nb')}</p></div>
       {hasDisp&&<div className="stats">

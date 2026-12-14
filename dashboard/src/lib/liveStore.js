@@ -9,9 +9,16 @@ const HEAD={h:'heater',f:'fan',d:'motor',v:'valve'}
 const FINISH_HOLD_SEC=120
 export function createLive({onAuth,onChange,readOnly=false}){
   const d={readings:{},monReadings:{},fin:{},loaded:false,err:null,finishSince:null,finishSid:null,holdCut:false}
-  let S=build({},Date.now()/1000,{loaded:false,ro:readOnly}),busy=false,timer=null,dead=false
+  let S=build({},Date.now()/1000,{loaded:false,ro:readOnly}),busy=false,timer=null,scaleTimer=null,scaleBusy=false,dead=false
   const rebuild=()=>{S=build(d,Date.now()/1000,{loaded:d.loaded,err:d.err,logout:onAuth,ro:readOnly});if(!dead&&onChange)onChange()}
-  const fail=e=>{if(e.message==='AUTH'){dead=true;clearInterval(timer);onAuth&&onAuth()}else d.err=e.message==='DENIED'?'denied':'net'}
+  const fail=e=>{if(e.message==='AUTH'){dead=true;clearInterval(timer);clearInterval(scaleTimer);onAuth&&onAuth()}else d.err=e.message==='DENIED'?'denied':'net'}
+  async function pollScale(){
+    if(dead||scaleBusy)return;scaleBusy=true
+    try{
+      const w=await fb.get('device_status/'+DEV+'/weight_g')
+      if(typeof w==='number'&&Number.isFinite(w)){d.device={...(d.device||{}),weight_g:w};rebuild()}
+    }catch{}finally{scaleBusy=false}
+  }
   async function load(){
     if(busy)return;busy=true
     try{
@@ -91,6 +98,10 @@ export function createLive({onAuth,onChange,readOnly=false}){
         d.commands={...(d.commands||{}),valve:on,ts:now}
         rebuild()
         await fb.patch('commands/'+DEV,{valve:on,ts:now});d.err=null;return}
+      if(type==='watch_scale'){
+        if(arg){if(!scaleTimer){pollScale();scaleTimer=setInterval(pollScale,1000)}}
+        else if(scaleTimer){clearInterval(scaleTimer);scaleTimer=null}
+        return}
       if(type==='tare'){
         d.commands={...(d.commands||{}),tare:true,ts:now}
         if(d.device)d.device={...d.device,weight_g:0}
@@ -179,5 +190,5 @@ export function createLive({onAuth,onChange,readOnly=false}){
     }catch(e){fail(e)}
     await load()
   }
-  return{get:()=>S,act,load,start(){dead=false;load();timer=setInterval(load,15000)},stop(){dead=true;clearInterval(timer)}}
+  return{get:()=>S,act,load,start(){dead=false;load();timer=setInterval(load,15000)},stop(){dead=true;clearInterval(timer);clearInterval(scaleTimer);scaleTimer=null}}
 }
