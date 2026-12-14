@@ -2,7 +2,7 @@
 // Terpisah dari React agar bisa diuji; hooks/useDryerLive.js hanya membungkusnya.
 import * as fb from './firebase'
 import {build,pickCur,sessionIds} from './live'
-import {TG,pad} from './sim'
+import {TG,pad,targetW} from './sim'
 import {MAXGAP,nextOf,weighOn} from './weigh'
 export const DEV='esp32_1'
 const HEAD={h:'heater',f:'fan',d:'motor',v:'valve'}
@@ -112,7 +112,7 @@ export function createLive({onAuth,onChange,readOnly=false}){
         await fb.patch('commands/'+DEV,{tare:null,tare_ts:tts,ts:now});d.err=null;return}
       if(type==='start'&&!run){
         const nid='S'+pad(1+Math.max(0,...sessionIds(d.sessions).map(i=>parseInt(i.slice(1),10)||0)))
-        const sessObj={batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:null,end_weight_g:null,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})}
+        const sessObj={batch_id:arg.batch,status:'run',initial_weight_g:arg.w0,initial_moisture_pct:arg.m0,target_moisture_pct:14,target_weight_g:Math.round(targetW(arg.w0,arg.m0)*10)/10,end_weight_g:null,mode:'automatic',start_time:now,next_weigh_at:now+MAXGAP*60,...(arg.wk>0?{dry_source_g:arg.wk}:{})}
         const cmdPatch={mode:'automatic',heater:true,fan:true,motor:true,session_id:nid,ts:now}
         d.fin[nid]=false;d.sessions={...(d.sessions||{}),[nid]:sessObj};d.active=nid;d.readings[nid]=d.readings[nid]||{}
         d.commands={...(d.commands||{}),...cmdPatch}

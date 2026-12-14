@@ -1,6 +1,6 @@
 // Mengubah data Firebase (skema: docs/data_dictionary.md) menjadi objek S yang dipakai seluruh tampilan.
 // Murni logika tanpa efek samping. Waktu (now) selalu dikirim dari luar, dalam detik epoch.
-import {LIM,TG,hm} from './sim'
+import {LIM,TG,hm,targetW} from './sim'
 import {predictSession} from './mlPredict'
 const nm=(v,lo,hi)=>typeof v==='number'&&Number.isFinite(v)&&v>=lo&&v<=hi?v:null   // nilai di luar rentang valid dianggap tidak valid
 const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null
@@ -38,7 +38,7 @@ function sessionOf(id,s,raw,now){
   const t0=num(s.start_time)??first??now,st=ST[s.status]||'stop',endTs=num(s.end_time)
   const pausedIntervals=Array.isArray(s.paused_intervals)?s.paused_intervals:Object.values(s.paused_intervals||{})
   const pausedAt=st==='pause'?(num(s.paused_at)??endTs):null,pausedSec=num(s.paused_sec)||0
-  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:null,we:num(s.end_weight_g),st,t0,pausedIntervals,pausedAt,pausedSec,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',disabled:Boolean(s.disabled),raw:raw||{}}
+  const c={id,batch:s.batch_id||'—',m0,w0,wd:w0*(1-m0/100),wt:num(s.target_weight_g)??(w0&&m0?targetW(w0,m0):null),we:num(s.end_weight_g),st,t0,pausedIntervals,pausedAt,pausedSec,start:new Date(t0*1000),end:endTs?new Date(endTs*1000):null,mode:s.mode==='manual'?'manual':'auto',disabled:Boolean(s.disabled),raw:raw||{}}
   c.H=pointsOf(raw,c)
   c.weighings=s.weighings||{};c.notes=s.notes||{};c.wk=num(s.dry_source_g)
   c.tEnd=st==='run'?null:endTs?activeElapsedSec(endTs,c)/60:c.H.length?c.H[c.H.length-1].t:0

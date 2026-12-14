@@ -53,7 +53,7 @@ export function step(S){
   if(fin)end(S,'done')
 }
 function begin(S,{batch,m0,w0,wk}){
-  const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wd:w0*(1-m0/100),wt:null,we:null,st:'run',start:new Date(),t0:Date.now()/1000,end:null,tEnd:null,trainable:null,H:[],weighings:{},notes:{},wk:wk??null}
+  const c={id:'S'+pad(S.ss.length+1),batch,m0,w0,wd:w0*(1-m0/100),wt:targetW(w0,m0),we:null,st:'run',start:new Date(),t0:Date.now()/1000,end:null,tEnd:null,trainable:null,H:[],weighings:{},notes:{},wk:wk??null}
   S.ss.push(c)
   Object.assign(S,{cur:c,H:c.H,t:0,M:m0,m0,w0,wd:w0*(1-m0/100),T:30,mode:'auto',h:true,f:true,d:true,v:false,ov:false,done:false,paused:false,stopped:false,active:true})
   log(S,'l.sess',{id:c.id,b:batch,m:m0})
