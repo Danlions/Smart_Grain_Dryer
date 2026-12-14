@@ -802,7 +802,7 @@ const float         SUHU_AMAN   = 55.0f;     // pemanas boleh hidup lagi di bawa
 // Pin relay (isi nomor GPIO bila sudah dipasang; -1 = tidak ada relay).
 const int  RELAY_HEATER = 40;
 const int  RELAY_FAN    = 41;
-const int  RELAY_MOTOR  = -1;
+const int  RELAY_MOTOR  = 47;
 const bool RELAY_ACTIVE_LOW = true;   // modul relay menyala saat pin LOW (relay ini nyala saat pin = LOW)
 
 enum CloudState : uint8_t { CL_WIFI, CL_AUTH, CL_NOSESI, CL_KIRIM, CL_ERR };
